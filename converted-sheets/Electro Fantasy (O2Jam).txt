@@ -1,0 +1,61 @@
+# Title: Electro Fantasy
+# Artist: Beautiful Day
+# BPM: 135
+# TimeSignature: 4/4
+# Difficulty: Hard
+# KeyMode: 64Key
+# Category: Featured
+# Description: Beautiful Day’s electrifying O2Jam signature track adapting Mozart’s Symphony No. 40 in G minor with fast-tempo syncopations and pulsing basslines.
+# Popular: true
+
+Measure 1:
+RH: R:1.0 Eb5:0.25 D5:0.25 D5:0.5 Eb5:0.25 D5:0.25 D5:0.5 Eb5:0.25 D5:0.25 D5:0.5
+LH: G2:0.5 D3:0.5 Bb3:0.5 D3:0.5 G2:0.5 D3:0.5 Bb3:0.5 D3:0.5
+
+Measure 2:
+RH: Bb4:1.0 R:1.0 Eb5:0.25 D5:0.25 D5:0.5 Eb5:0.25 D5:0.25 D5:0.5
+LH: G2:0.5 D3:0.5 Bb3:0.5 D3:0.5 G2:0.5 D3:0.5 Bb3:0.5 D3:0.5
+
+Measure 3:
+RH: Eb5:0.25 D5:0.25 D5:0.5 Bb4:1.0 R:0.5 G4:0.5 Bb4:0.5 D5:0.5
+LH: G2:0.5 D3:0.5 Bb3:0.5 D3:0.5 G2:0.5 D3:0.5 Bb3:0.5 D3:0.5
+
+Measure 4:
+RH: G5:1.5 F#5:0.5 G5:0.5 A5:0.5 Bb5:0.5 G5:0.5
+LH: Eb2:0.5 Bb2:0.5 Eb3:0.5 G3:0.5 C3:0.5 G3:0.5 C4:0.5 Eb4:0.5
+
+Measure 5:
+RH: F#5:1.5 E5:0.5 F#5:0.5 G5:0.5 A5:0.5 F#5:0.5
+LH: D2:0.5 A2:0.5 D3:0.5 F#3:0.5 D2:0.5 A2:0.5 D3:0.5 F#3:0.5
+
+Measure 6:
+RH: G5:1.0 D5:0.5 Bb4:0.5 G4:1.0 Eb5:0.25 D5:0.25 D5:0.5
+LH: G2:0.5 D3:0.5 Bb3:0.5 D3:0.5 G2:0.5 D3:0.5 Bb3:0.5 D3:0.5
+
+Measure 7:
+RH: Eb5:0.25 D5:0.25 D5:0.5 Eb5:0.25 D5:0.25 D5:0.5 Bb4:1.0 R:0.5 G5:0.5
+LH: G2:0.5 D3:0.5 Bb3:0.5 D3:0.5 G2:0.5 D3:0.5 Bb3:0.5 D3:0.5
+
+Measure 8:
+RH: F5:0.5 Eb5:0.5 D5:0.5 C5:0.5 Bb4:0.5 A4:0.5 G4:0.5 F#4:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 Eb3:0.5 D2:0.5 A2:0.5 D3:0.5 F#3:0.5
+
+Measure 9:
+RH: G4:0.5 Bb4:0.5 D5:0.5 G5:0.5 Bb5:0.5 G5:0.5 D5:0.5 Bb4:0.5
+LH: G2:0.5 D3:0.5 G3:0.5 Bb3:0.5 D4:0.5 Bb3:0.5 G3:0.5 D3:0.5
+
+Measure 10:
+RH: [G4,Bb4,D5]:0.5 [G4,Bb4,D5]:0.5 R:0.5 [G4,Bb4,D5]:0.5 [A4,C5,F#5]:1.0 [G4,Bb4,D5,G5]:1.0
+LH: [G1,D2,G2]:0.5 [G1,D2,G2]:0.5 R:0.5 [G1,D2,G2]:0.5 [D2,A2,D3]:1.0 [G1,D2,G2]:1.0
+
+Measure 11:
+RH: Bb5:0.25 A5:0.25 G5:0.25 F#5:0.25 G5:0.5 D6:0.5 C6:0.5 Bb5:0.5 A5:0.5 G5:0.5
+LH: G2:0.25 D3:0.25 G3:0.25 Bb3:0.25 D4:0.25 Bb3:0.25 G3:0.25 D3:0.25 Eb2:0.25 Bb2:0.25 Eb3:0.25 G3:0.25 Bb3:0.25 G3:0.25 Eb3:0.25 Bb2:0.25
+
+Measure 12:
+RH: F#5:0.5 A5:0.5 C6:0.5 Eb6:0.5 D6:1.0 [D4,F#4,A4,D5]:1.0
+LH: D2:0.25 A2:0.25 D3:0.25 F#3:0.25 A3:0.25 F#3:0.25 D3:0.25 A2:0.25 [D1,A1,D2]:2.0
+
+Measure 13:
+RH: [G4,Bb4,D5,G5]:2.0 [G4,Bb4,D5,G5]:2.0
+LH: [G1,D2,G2,Bb2,D3,G3]:4.0

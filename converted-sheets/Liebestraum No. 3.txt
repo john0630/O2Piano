@@ -1,0 +1,57 @@
+# Title: Liebestraum No. 3
+# Artist: Franz Liszt
+# BPM: 68
+# TimeSignature: 4/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Liszt’s beloved Romantic nocturne in Ab Major, featuring an ardent singing melody amidst delicate arpeggiated accompaniment.
+# Popular: true
+
+Measure 1:
+RH: [Eb4,Ab4]:1.0 [Eb4,C5]:1.0 [Eb4,Ab4]:1.0 [Eb4,C5]:1.0
+LH: Ab2:1.0 Eb3:1.0 C4:1.0 Eb3:1.0
+
+Measure 2:
+RH: [Eb4,Ab4]:1.0 [Eb4,C5]:1.0 [Eb4,Ab4]:1.0 [Eb4,C5]:1.0
+LH: Ab2:1.0 Eb3:1.0 C4:1.0 Eb3:1.0
+
+Measure 3:
+RH: C5:1.5 Bb4:0.5 Ab4:1.0 G4:1.0
+LH: Ab2:1.0 [Eb3,C4]:1.0 C3:1.0 [Eb3,Ab3]:1.0
+
+Measure 4:
+RH: Ab4:2.0 C5:2.0
+LH: Db3:1.0 [F3,Ab3]:1.0 Ab2:1.0 [Eb3,Ab3]:1.0
+
+Measure 5:
+RH: Eb5:1.5 Db5:0.5 C5:1.0 Bb4:1.0
+LH: C3:1.0 [Eb3,Ab3]:1.0 Eb2:1.0 [Eb3,G3,Bb3]:1.0
+
+Measure 6:
+RH: C5:2.0 Ab4:2.0
+LH: Ab2:1.0 [Eb3,Ab3,C4]:1.0 C3:1.0 [Eb3,Ab3]:1.0
+
+Measure 7:
+RH: F5:1.5 Eb5:0.5 Db5:1.0 C5:1.0
+LH: Db3:1.0 [F3,Ab3,Db4]:1.0 F2:1.0 [Db3,F3,Ab3]:1.0
+
+Measure 8:
+RH: Bb4:2.0 Db5:2.0
+LH: Eb2:1.0 [G3,Bb3,Db4]:1.0 G2:1.0 [Eb3,Bb3]:1.0
+
+Measure 9:
+RH: C5:1.5 Bb4:0.5 Ab4:1.0 G4:1.0
+LH: Ab2:1.0 [Eb3,Ab3,C4]:1.0 C3:1.0 [Eb3,Ab3]:1.0
+
+Measure 10:
+RH: Ab4:3.0 [Eb4,Ab4,C5]:1.0
+LH: Db3:1.0 [F3,Ab3]:1.0 [Ab2,Eb3,Ab3]:2.0
+
+Measure 11:
+RH: [Eb4,G4,Db5]:2.0 [Eb4,Ab4,C5]:2.0
+LH: Eb2:2.0 [Ab2,Eb3,Ab3]:2.0
+
+Measure 12:
+RH: [Ab3,C4,Eb4,Ab4]:4.0
+LH: [Ab1,Eb2,Ab2]:4.0

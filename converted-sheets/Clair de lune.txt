@@ -1,0 +1,61 @@
+# Title: Clair de lune
+# Artist: Claude Debussy
+# BPM: 50
+# TimeSignature: 3/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Debussy’s shimmering Impressionist nocturne in Db Major from Suite bergamasque, evoking moonlit tranquility and luminous arpeggios.
+# Popular: true
+
+Measure 1:
+RH: [F4,Ab4]:1.0 [Eb4,F4]:1.0 [Db4,Eb4]:1.0
+LH: R:3.0
+
+Measure 2:
+RH: [C4,Eb4]:2.0 [Db4,F4]:1.0
+LH: [Db2,Ab2,F3]:3.0
+
+Measure 3:
+RH: [Eb4,Ab4]:1.0 [Db4,Eb4]:1.0 [C4,Db4]:1.0
+LH: [Db2,Ab2,Eb3]:3.0
+
+Measure 4:
+RH: [Bb3,Db4]:2.0 [C4,Eb4]:1.0
+LH: [Gb2,Db3,Bb3]:3.0
+
+Measure 5:
+RH: [Db4,F4]:1.0 [C4,Eb4]:1.0 [Bb3,Db4]:1.0
+LH: [F2,C3,A3]:3.0
+
+Measure 6:
+RH: [Ab3,C4]:2.0 [Bb3,Db4]:1.0
+LH: [B2,F3,Ab3]:3.0
+
+Measure 7:
+RH: [C4,Eb4]:1.0 [Bb3,Db4]:1.0 [Ab3,C4]:1.0
+LH: [Eb2,Bb2,G3]:3.0
+
+Measure 8:
+RH: [F3,Ab3]:2.0 [G3,Bb3]:1.0
+LH: [Ab2,Eb3,C4]:3.0
+
+Measure 9:
+RH: [Ab3,C4,Eb4]:3.0
+LH: [Db2,Ab2,Db3]:3.0
+
+Measure 10:
+RH: Ab4:0.5 C5:0.5 Eb5:0.5 Ab5:0.5 Eb5:0.5 C5:0.5
+LH: Db2:1.0 Ab2:1.0 F3:1.0
+
+Measure 11:
+RH: Gb4:0.5 Bb4:0.5 Db5:0.5 Gb5:0.5 Db5:0.5 Bb4:0.5
+LH: Gb2:1.0 Db3:1.0 Bb3:1.0
+
+Measure 12:
+RH: F4:0.5 Ab4:0.5 C5:0.5 F5:0.5 C5:0.5 Ab4:0.5
+LH: F2:1.0 C3:1.0 A3:1.0
+
+Measure 13:
+RH: [Db4,F4,Ab4,Db5]:3.0
+LH: [Db2,Ab2,Db3,F3]:3.0

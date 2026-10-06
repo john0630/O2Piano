@@ -39,6 +39,7 @@ import {
   LINE_SPACING,
 } from '../utils/sheetRenderer';
 import { audioSynthesizer } from '../audio/PianoSynthesizer';
+import { selectNotesToSchedule, subscribeHiddenTabTicks } from '../audio/backgroundPlayback';
 import { midiManager, MidiNoteEvent } from '../audio/MidiManager';
 import { transposeNotation, shiftNotationOctaves, parseSongNotation } from '../utils/songParser';
 import {
@@ -318,6 +319,7 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
 
     const loop = (now: number) => {
       if (!isSubscribed) return;
+      lastTimeRef.current = now;
 
       if (startTimeRef.current === null) {
         startTimeRef.current = now - (pauseOffsetRef.current / playbackSpeed) * 1000;
@@ -409,6 +411,90 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
     isLoopingActive,
     loopRange,
     isMetronomeActive,
+    scoreData.measures,
+    seekToTime,
+    stopPlayback,
+  ]);
+
+  // Sheet autoplay uses the audio clock while the tab is hidden. The frame
+  // loop does not run in a background tab, so notes would otherwise stop.
+  useEffect(() => {
+    if (!isPlaying) return;
+
+    const scheduleAhead = () => {
+      // requestAnimationFrame stops when the tab is hidden, and some browsers
+      // pause it without flipping document.hidden. Either case leaves the clock stalled.
+      const frameStalled = performance.now() - lastTimeRef.current > 250;
+      if (!document.hidden && !frameStalled) return;
+      if (startTimeRef.current === null) {
+        startTimeRef.current = performance.now() - (pauseOffsetRef.current / playbackSpeed) * 1000;
+      }
+
+      const ctx = audioSynthesizer.init();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      const songTime = ((performance.now() - startTimeRef.current) / 1000) * playbackSpeed;
+      setCurrentTime(songTime);
+
+      if (isLoopingActive) {
+        const loopStartObj = scoreData.measures.find((m) => m.index === loopRange.startM);
+        const loopEndObj = scoreData.measures.find((m) => m.index === loopRange.endM);
+        const loopEndTime = loopEndObj ? loopEndObj.endTime : activeSong.duration;
+        const loopStartTime = loopStartObj ? loopStartObj.startTime : 0;
+        if (songTime >= loopEndTime) {
+          seekToTime(loopStartTime);
+          return;
+        }
+      }
+
+      if (songTime >= activeSong.duration) {
+        stopPlayback();
+        setCurrentTime(activeSong.duration);
+        return;
+      }
+
+      const notes = activeSong.notes.filter((note) => {
+        if (note.tiedToPrevious) return false;
+        const isRH = note.midi >= 60;
+        if (handsFilter === 'RH' && !isRH) return false;
+        if (handsFilter === 'LH' && isRH) return false;
+        return true;
+      });
+      const { play, skipLate } = selectNotesToSchedule(
+        notes,
+        songTime,
+        playbackSpeed,
+        (note) => playedNoteIdsRef.current.has(note.id),
+        0.55
+      );
+      const loopEndObj = isLoopingActive
+        ? scoreData.measures.find((m) => m.index === loopRange.endM)
+        : undefined;
+      const loopEndCap = loopEndObj ? loopEndObj.endTime : Number.POSITIVE_INFINITY;
+      for (const note of skipLate) playedNoteIdsRef.current.add(note.id);
+      for (const note of play) {
+        if (note.time >= loopEndCap) continue;
+        playedNoteIdsRef.current.add(note.id);
+        const secondsUntil = Math.max(0, (note.time - songTime) / playbackSpeed);
+        const when = ctx.currentTime + secondsUntil;
+        const held = heldSeconds(note, activeSong.notes);
+        audioSynthesizer.playNote(note.midi, held, 0.88, when);
+        if (secondsUntil <= 0.05) midiManager.sendNoteOn(note.midi, 0.88, held);
+        else audioSynthesizer.runAtTime(when, () => midiManager.sendNoteOn(note.midi, 0.88, held));
+      }
+    };
+
+    return subscribeHiddenTabTicks(scheduleAhead);
+  }, [
+    isPlaying,
+    playbackSpeed,
+    activeSong.duration,
+    activeSong.notes,
+    handsFilter,
+    isLoopingActive,
+    loopRange,
     scoreData.measures,
     seekToTime,
     stopPlayback,

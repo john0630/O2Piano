@@ -1,0 +1,77 @@
+# Title: Gymnopédie No. 1
+# Artist: Erik Satie
+# BPM: 68
+# TimeSignature: 3/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Satie’s serene, minimalist masterpiece in D Major featuring atmospheric seventh chords and poignant, unhurried melody.
+# Popular: true
+
+Measure 1:
+RH: R:3.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 2:
+RH: R:3.0
+LH: D2:1.0 [A3,C#4,F#4]:2.0
+
+Measure 3:
+RH: R:3.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 4:
+RH: R:3.0
+LH: D2:1.0 [A3,C#4,F#4]:2.0
+
+Measure 5:
+RH: F#5:2.0 E5:1.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 6:
+RH: D5:1.0 B4:1.0 C#5:1.0
+LH: D2:1.0 [A3,C#4,F#4]:2.0
+
+Measure 7:
+RH: D5:2.0 E5:1.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 8:
+RH: B4:3.0
+LH: D2:1.0 [A3,C#4,F#4]:2.0
+
+Measure 9:
+RH: F#4:2.0 G4:1.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 10:
+RH: A4:1.0 B4:1.0 C#5:1.0
+LH: D2:1.0 [A3,C#4,F#4]:2.0
+
+Measure 11:
+RH: D5:2.0 E5:1.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 12:
+RH: C#5:3.0
+LH: C#3:1.0 [G#3,B3,E4]:2.0
+
+Measure 13:
+RH: B4:2.0 C#5:1.0
+LH: B2:1.0 [F#3,A3,D4]:2.0
+
+Measure 14:
+RH: D5:2.0 E5:1.0
+LH: A2:1.0 [E3,G3,C#4]:2.0
+
+Measure 15:
+RH: F#5:2.0 E5:1.0
+LH: G2:1.0 [B3,D4,F#4]:2.0
+
+Measure 16:
+RH: D5:1.0 B4:1.0 C#5:1.0
+LH: D2:1.0 [A3,C#4,F#4]:2.0
+
+Measure 17:
+RH: D5:3.0
+LH: [D2,A2,D3,F#3]:3.0

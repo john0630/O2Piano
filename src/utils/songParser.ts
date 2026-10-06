@@ -256,6 +256,9 @@ export function parseSongNotation(
   let difficulty: Difficulty = 'Normal';
   let beatsPerMeasure = 4.0; // Default 4/4
   let resolvedKeyMode: KeyMode = keyMode;
+  let description: string | undefined;
+  let category: SongData['category'];
+  let isPopular = false;
 
   const rawNotes: {
     note: string;
@@ -307,6 +310,15 @@ export function parseSongNotation(
           if (['Easy', 'Normal', 'Hard'].includes(value)) {
             difficulty = value as Difficulty;
           }
+        }
+        if (key === 'description') description = value;
+        if (key === 'category') {
+          if (value === 'Pop' || value === 'Classical' || value === 'Soundtrack' || value === 'Featured') {
+            category = value;
+          }
+        }
+        if (key === 'popular') {
+          isPopular = /^(1|true|yes)$/i.test(value);
         }
         if (key === 'keymode' || key === 'keys' || key === 'mode') {
           const cleanVal = value.replace(/\s+/g, '');
@@ -574,6 +586,9 @@ export function parseSongNotation(
     notes: gameNotes,
     rests,
     duration,
+    description,
+    category,
+    isPopular: isPopular || undefined,
     rawNotation: input,
   };
 

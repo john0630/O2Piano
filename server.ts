@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { unzipSync, strFromU8 } from 'fflate';
 import { hasAnyNoteToken, hasPlayableNotation } from './src/utils/sheetNotation.ts';
 
 dotenv.config();
@@ -377,6 +378,88 @@ Continue for every measure visible on the page. Tokens must be Pitch:quarterBeat
     } catch (err: any) {
       console.error('Error saving converted sheet:', err?.message || err);
       return res.status(500).json({ error: 'Could not save the converted sheet.' });
+    }
+  });
+
+  const OPENSCORE_HOST_ALLOWLIST = new Set([
+    'raw.githubusercontent.com',
+    'cdn.jsdelivr.net',
+  ]);
+
+  function extractMusicXmlFromBytes(bytes: Uint8Array, sourceUrl: string): string {
+    const looksLikeZip = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+    if (!looksLikeZip) {
+      const text = Buffer.from(bytes).toString('utf8').trim();
+      if (text.startsWith('<') || text.startsWith('<?xml')) return text;
+      throw new Error('Fetched file is not MusicXML or MXL.');
+    }
+
+    const files = unzipSync(bytes);
+    const names = Object.keys(files).filter((n) => !n.endsWith('/'));
+    const preferred =
+      names.find((n) => /(^|\/)score\.xml$/i.test(n)) ||
+      names.find((n) => /\.(musicxml|xml)$/i.test(n) && !/META-INF/i.test(n)) ||
+      names.find((n) => /\.(musicxml|xml)$/i.test(n));
+    if (!preferred) {
+      throw new Error(`MXL archive from ${sourceUrl} contained no MusicXML file.`);
+    }
+    return strFromU8(files[preferred]).trim();
+  }
+
+  function isAllowedOpenScoreUrl(rawUrl: string): URL | null {
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return null;
+    }
+    if (parsed.protocol !== 'https:') return null;
+    if (!OPENSCORE_HOST_ALLOWLIST.has(parsed.hostname)) return null;
+    // Only OpenScore Lieder corpus paths for GitHub raw.
+    if (parsed.hostname === 'raw.githubusercontent.com') {
+      const pathLower = parsed.pathname.toLowerCase();
+      if (!pathLower.includes('/openscore/lieder/')) return null;
+      if (!/\.(mxl|musicxml|xml)(\?|$)/i.test(parsed.pathname + parsed.search) && !parsed.pathname.match(/\.(mxl|musicxml|xml)$/i)) {
+        return null;
+      }
+    }
+    return parsed;
+  }
+
+  // Proxy-fetch OpenScore MusicXML / MXL (avoid browser CORS; unpack MXL ZIP).
+  app.post('/api/openscore/fetch', async (req, res) => {
+    try {
+      const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+      if (!rawUrl) {
+        return res.status(400).json({ error: 'Missing OpenScore URL.' });
+      }
+      const parsed = isAllowedOpenScoreUrl(rawUrl);
+      if (!parsed) {
+        return res.status(400).json({ error: 'URL host or path is not allowlisted for OpenScore fetch.' });
+      }
+
+      const upstream = await fetch(parsed.toString(), {
+        headers: { Accept: 'application/octet-stream, application/xml, text/xml, */*' },
+      });
+      if (!upstream.ok) {
+        return res.status(502).json({ error: `OpenScore upstream returned ${upstream.status}.` });
+      }
+      const buffer = new Uint8Array(await upstream.arrayBuffer());
+      if (buffer.byteLength === 0) {
+        return res.status(502).json({ error: 'OpenScore upstream returned an empty file.' });
+      }
+      if (buffer.byteLength > 8 * 1024 * 1024) {
+        return res.status(413).json({ error: 'OpenScore file is too large (>8MB).' });
+      }
+
+      const musicXml = extractMusicXmlFromBytes(buffer, parsed.toString());
+      if (!musicXml || musicXml.length < 32) {
+        return res.status(502).json({ error: 'Could not extract MusicXML from OpenScore file.' });
+      }
+      return res.json({ musicXml, sourceUrl: parsed.toString() });
+    } catch (err: any) {
+      console.error('OpenScore fetch error:', err?.message || err);
+      return res.status(500).json({ error: err?.message || 'Could not fetch OpenScore sheet.' });
     }
   });
 

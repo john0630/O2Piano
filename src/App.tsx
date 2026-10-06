@@ -3,13 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { SongData, GameSettings, GameStats, KeyMode, PlayMode } from './types/game';
-import { PRELOADED_SONGS } from './songs/preloadedSongs';
 import { DEFAULT_KEY_BINDINGS, getLaneConfigs } from './utils/laneConfig';
 import { audioSynthesizer } from './audio/PianoSynthesizer';
 import { transposeNotation, parseSongNotation, adaptSongToKeyMode } from './utils/songParser';
-import { loadConvertedSheets } from './utils/convertedSheets';
+import { loadConvertedSheets, saveConvertedSheet } from './utils/convertedSheets';
+import { convertOpenScoreEntry } from './utils/openScoreFetch';
+import { PublicDomainEntry } from './data/publicDomainCatalog';
+import { OpenScoreEntry } from './data/openScoreCatalog';
 import { TopBar } from './components/TopBar';
 import { HUD } from './components/HUD';
 import { GameHighway } from './game/GameHighway';
@@ -21,6 +23,17 @@ import { HelpModal } from './components/HelpModal';
 import { GameOverModal } from './components/GameOverModal';
 import { SheetMusicPlayerModal } from './components/SheetMusicPlayerModal';
 import { midiManager } from './audio/MidiManager';
+
+const EMPTY_SONG: SongData = {
+  id: 'folder-empty',
+  title: 'No songs',
+  artist: '',
+  bpm: 100,
+  difficulty: 'Easy',
+  keyMode: '28Key',
+  notes: [],
+  duration: 0,
+};
 
 const DEFAULT_SETTINGS: GameSettings = {
   fallSpeed: 2.6,
@@ -43,9 +56,8 @@ const DEFAULT_SETTINGS: GameSettings = {
 };
 
 export default function App() {
-  const [songList, setSongList] = useState<SongData[]>(PRELOADED_SONGS);
-  // Default featured song: 夜空中最亮的星 (Escape Plan)
-  const [currentSong, setCurrentSong] = useState<SongData>(PRELOADED_SONGS[0]);
+  const [songList, setSongList] = useState<SongData[]>([]);
+  const [currentSong, setCurrentSong] = useState<SongData>(EMPTY_SONG);
   const [selectedKeyMode, setSelectedKeyMode] = useState<KeyMode>('28Key');
   const [keyTranspose, setKeyTranspose] = useState<number>(0);
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
@@ -54,6 +66,8 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
+  /** Bumped on Play Again so GameHighway always clears a finished clock. */
+  const [playSessionId, setPlaySessionId] = useState(0);
 
   const [stats, setStats] = useState<GameStats>({
     score: 0,
@@ -74,7 +88,7 @@ export default function App() {
   const [isSongEditorOpen, setIsSongEditorOpen] = useState<boolean>(false);
   const [isSheetUploadOpen, setIsSheetUploadOpen] = useState<boolean>(false);
   const [isSheetPlayerOpen, setIsSheetPlayerOpen] = useState<boolean>(false);
-  const [sheetPlayerSong, setSheetPlayerSong] = useState<SongData>(PRELOADED_SONGS[0]);
+  const [sheetPlayerSong, setSheetPlayerSong] = useState<SongData>(EMPTY_SONG);
   const [sheetPlayerOriginalUrl, setSheetPlayerOriginalUrl] = useState<string | null>(null);
 
   const [studioInitialNotation, setStudioInitialNotation] = useState<string | undefined>(undefined);
@@ -140,6 +154,7 @@ export default function App() {
   const handleTogglePlay = useCallback(() => {
     ensureAudioUnlocked();
     if (!isPlaying) {
+      setPlaySessionId((id) => id + 1);
       setIsPlaying(true);
       setIsPaused(false);
       setIsGameOverOpen(false);
@@ -150,14 +165,11 @@ export default function App() {
 
   const handleRestart = useCallback(() => {
     ensureAudioUnlocked();
-    setIsPlaying(false);
+    setIsGameOverOpen(false);
     setIsPaused(false);
     setCurrentTime(0);
-    setIsGameOverOpen(false);
-    // Restart on next tick to reset highway state
-    setTimeout(() => {
-      setIsPlaying(true);
-    }, 50);
+    setPlaySessionId((id) => id + 1);
+    setIsPlaying(true);
   }, [ensureAudioUnlocked]);
 
   const handleToggleMute = useCallback(() => {
@@ -193,25 +205,108 @@ export default function App() {
     [selectedKeyMode]
   );
 
-  const mergeSavedSheets = useCallback((songs: SongData[]) => {
-    if (!songs.length) return;
-    setSongList((prev) => {
-      const savedIds = new Set(songs.map((song) => song.id));
-      return [...songs, ...prev.filter((song) => !savedIds.has(song.id))];
-    });
-  }, []);
+  const currentSongRef = useRef(currentSong);
+  currentSongRef.current = currentSong;
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
 
-  useEffect(() => {
-    let cancelled = false;
-    loadConvertedSheets()
+  const refreshLibrary = useCallback(() => {
+    return loadConvertedSheets()
       .then((songs) => {
-        if (!cancelled) mergeSavedSheets(songs);
+        setSongList(songs);
+        const prev = currentSongRef.current;
+        const match = songs.find((song) => song.title === prev.title);
+        const stillThere = prev.id !== EMPTY_SONG.id && match;
+        if (stillThere && match) {
+          if (!isPlayingRef.current && match.rawNotation !== prev.rawNotation) {
+            setCurrentSong(match);
+          }
+          return;
+        }
+        const next = songs[0] ?? EMPTY_SONG;
+        setIsPlaying(false);
+        setIsPaused(false);
+        setCurrentTime(0);
+        setCurrentSong(next);
+        setSheetPlayerSong((sheet) => (songs.some((song) => song.title === sheet.title) ? sheet : next));
       })
       .catch(() => {});
-    return () => {
-      cancelled = true;
+  }, []);
+
+  const handleDownloadPublicDomain = useCallback(
+    async (entry: PublicDomainEntry) => {
+      await saveConvertedSheet(entry.notation, entry.title);
+      await refreshLibrary();
+    },
+    [refreshLibrary]
+  );
+
+  const handlePreviewPublicDomain = useCallback(
+    (entry: PublicDomainEntry) => {
+      const parsed = parseSongNotation(
+        entry.notation,
+        entry.keyMode,
+        entry.bpm,
+        entry.title,
+        entry.artist
+      );
+      if (!parsed.song) return;
+      const previewSong: SongData = {
+        ...parsed.song,
+        id: entry.id,
+        category: entry.category,
+        description: entry.description,
+        rawNotation: entry.notation,
+      };
+      handleOpenSheetPlayer(previewSong);
+      setIsSongSelectOpen(false);
+    },
+    [handleOpenSheetPlayer]
+  );
+
+  const handleDownloadOpenScore = useCallback(
+    async (entry: OpenScoreEntry) => {
+      const converted = await convertOpenScoreEntry(entry, entry.keyMode);
+      await saveConvertedSheet(converted.notation, converted.title);
+      await refreshLibrary();
+    },
+    [refreshLibrary]
+  );
+
+  const handlePreviewOpenScore = useCallback(
+    async (entry: OpenScoreEntry) => {
+      const converted = await convertOpenScoreEntry(entry, entry.keyMode);
+      const parsed = parseSongNotation(
+        converted.notation,
+        entry.keyMode,
+        converted.bpm || 100,
+        converted.title,
+        converted.artist
+      );
+      if (!parsed.song) {
+        throw new Error('Converted OpenScore sheet has no playable notes.');
+      }
+      const previewSong: SongData = {
+        ...parsed.song,
+        id: entry.id,
+        category: 'Classical',
+        description: entry.description,
+        rawNotation: converted.notation,
+      };
+      handleOpenSheetPlayer(previewSong);
+      setIsSongSelectOpen(false);
+    },
+    [handleOpenSheetPlayer]
+  );
+
+  useEffect(() => {
+    refreshLibrary();
+    const onFocus = () => {
+      refreshLibrary();
     };
-  }, [mergeSavedSheets]);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refreshLibrary]);
 
   const handleLoadCustomSong = useCallback(
     (song: SongData) => {
@@ -277,7 +372,10 @@ export default function App() {
 
       {/* Top Navigation Bar (Strict Top Bar Contract) */}
       <TopBar
-        onOpenSongSelect={() => setIsSongSelectOpen(true)}
+        onOpenSongSelect={() => {
+          setIsSongSelectOpen(true);
+          refreshLibrary();
+        }}
         onOpenSongEditor={() => {
           setStudioInitialNotation(undefined);
           setIsSongEditorOpen(true);
@@ -325,6 +423,7 @@ export default function App() {
           settings={settings}
           isPlaying={isPlaying}
           isPaused={isPaused}
+          playSessionId={playSessionId}
           laneConfigs={laneConfigs}
           onSongEnd={handleSongEnd}
           onStatsUpdate={setStats}
@@ -375,13 +474,19 @@ export default function App() {
         currentSongId={currentSong.id}
         onSelectSong={handleSongSelect}
         onOpenSheetPlayer={(songToRead) => handleOpenSheetPlayer(songToRead)}
+        onDownloadPublicDomain={handleDownloadPublicDomain}
+        onPreviewPublicDomain={handlePreviewPublicDomain}
+        onDownloadOpenScore={handleDownloadOpenScore}
+        onPreviewOpenScore={handlePreviewOpenScore}
       />
 
       <SongEditorModal
         isOpen={isSongEditorOpen}
         onClose={() => setIsSongEditorOpen(false)}
         onLoadCustomSong={handleLoadCustomSong}
-        onConvertedSheetSaved={(song) => mergeSavedSheets([song])}
+        onConvertedSheetSaved={() => {
+          refreshLibrary();
+        }}
         onOpenSheetUpload={() => setIsSheetUploadOpen(true)}
         initialNotation={studioInitialNotation}
         initialKeyMode={studioInitialKeyMode}
@@ -391,8 +496,10 @@ export default function App() {
         isOpen={isSheetUploadOpen}
         onClose={() => setIsSheetUploadOpen(false)}
         onLoadSong={handleLoadCustomSong}
-        onConvertedSheetSaved={(song) => mergeSavedSheets([song])}
-        initialKeyMode={selectedKeyMode}
+        onConvertedSheetSaved={() => {
+          refreshLibrary();
+        }}
+        initialKeyMode="64Key"
         onOpenSheetPlayerWithSong={(songToRead, origUrl) => handleOpenSheetPlayer(songToRead, origUrl)}
         onOpenSongStudioWithNotation={(notation, keyMode) => {
           setStudioInitialNotation(notation);
@@ -436,6 +543,7 @@ export default function App() {
         onOpenSongSelect={() => {
           setIsGameOverOpen(false);
           setIsSongSelectOpen(true);
+          refreshLibrary();
         }}
       />
     </div>

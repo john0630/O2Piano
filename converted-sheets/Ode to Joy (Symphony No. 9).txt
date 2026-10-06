@@ -1,0 +1,72 @@
+# Title: Ode to Joy (Symphony No. 9)
+# Artist: Ludwig van Beethoven
+# BPM: 112
+# TimeSignature: 4/4
+# Difficulty: Easy
+# KeyMode: 28Key
+# Category: Classical
+# Description: Beethoven’s triumphant European anthem from the 9th Symphony.
+
+Measure 1:
+RH: E4:1.0 E4:1.0 F4:1.0 G4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 2:
+RH: G4:1.0 F4:1.0 E4:1.0 D4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 3:
+RH: C4:1.0 C4:1.0 D4:1.0 E4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 4:
+RH: E4:1.5 D4:0.5 D4:2.0
+LH: C3:2.0 G2:2.0
+
+Measure 5:
+RH: E4:1.0 E4:1.0 F4:1.0 G4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 6:
+RH: G4:1.0 F4:1.0 E4:1.0 D4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 7:
+RH: C4:1.0 C4:1.0 D4:1.0 E4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 8:
+RH: D4:1.5 C4:0.5 C4:2.0
+LH: G2:2.0 C3:2.0
+
+Measure 9:
+RH: D4:1.0 D4:1.0 E4:1.0 C4:1.0
+LH: G3:2.0 C3:2.0
+
+Measure 10:
+RH: D4:1.0 E4:0.5 F4:0.5 E4:1.0 C4:1.0
+LH: G3:2.0 C3:2.0
+
+Measure 11:
+RH: D4:1.0 E4:0.5 F4:0.5 E4:1.0 D4:1.0
+LH: G3:2.0 G2:2.0
+
+Measure 12:
+RH: C4:1.0 D4:1.0 G3:2.0
+LH: C3:2.0 G2:2.0
+
+Measure 13:
+RH: E4:1.0 E4:1.0 F4:1.0 G4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 14:
+RH: G4:1.0 F4:1.0 E4:1.0 D4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 15:
+RH: C4:1.0 C4:1.0 D4:1.0 E4:1.0
+LH: C3:2.0 G3:2.0
+
+Measure 16:
+RH: D4:1.5 C4:0.5 [C4,E4,G4,C5]:2.0
+LH: G2:2.0 [C2,G2,C3]:2.0

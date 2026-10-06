@@ -75,13 +75,60 @@ export function midiToNoteName(midi: number): string {
 export type VelocityCurveType = 'dynamic' | 'linear' | 'soft' | 'hard';
 export type SoundEngineSource = 'sampled' | 'modeling' | 'auto';
 
+type VoiceStop = (delay?: number, atTime?: number) => void;
+
+// Release a sounding voice at an audio-clock time. A future time must not use
+// setTimeout: background tabs clamp timers to 1s and would cut the wrong note.
+function damperRelease(
+  ctx: AudioContext,
+  gain: AudioParam,
+  delay: number,
+  atTime: number | undefined,
+  oscillators?: OscillatorNode[]
+) {
+  const now = ctx.currentTime;
+  const when = atTime === undefined ? now : Math.max(atTime, now);
+  const safeDelay = Math.max(0.02, delay);
+  try {
+    if (when <= now + 0.015) {
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(Math.max(0.0001, gain.value || 0.0001), now);
+      gain.exponentialRampToValueAtTime(0.0001, now + safeDelay);
+      if (oscillators) {
+        window.setTimeout(() => {
+          oscillators.forEach((osc) => {
+            try {
+              osc.stop();
+            } catch {
+              /* already stopped */
+            }
+          });
+        }, (safeDelay + 0.05) * 1000);
+      }
+      return;
+    }
+
+    gain.cancelScheduledValues(when);
+    gain.setTargetAtTime(0.0001, when, safeDelay / 3);
+    oscillators?.forEach((osc) => {
+      try {
+        osc.stop(when + safeDelay + 0.05);
+      } catch {
+        /* already stopped */
+      }
+    });
+  } catch {
+    /* parameter is closed */
+  }
+}
+
 export class PianoSynthesizer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private compressor: DynamicsCompressorNode | null = null;
   private volume: number = 0.65;
   private isMuted: boolean = false;
-  private activeVoices: Map<number, { stop: (delay?: number) => void }> = new Map();
+  private activeVoices: Map<number, { stop: VoiceStop }> = new Map();
   // Default to Concert Grand Piano for authentic real instrument experience
   private timbre: SoundTimbre = 'grand_piano';
 
@@ -186,6 +233,30 @@ export class PianoSynthesizer {
 
   public getCurrentTime(): number {
     return this.ctx ? this.ctx.currentTime : performance.now() / 1000;
+  }
+
+  // Runs after the audio clock reaches `when`, including while the tab is hidden.
+  public runAtTime(when: number, fn: () => void): void {
+    const ctx = this.ctx;
+    if (!ctx || when <= ctx.currentTime + 0.03) {
+      fn();
+      return;
+    }
+    const osc = ctx.createOscillator();
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    osc.connect(mute);
+    mute.connect(ctx.destination);
+    osc.onended = () => {
+      try {
+        mute.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+      fn();
+    };
+    osc.start(ctx.currentTime);
+    osc.stop(when);
   }
 
   public setVolume(vol: number): void {
@@ -371,10 +442,11 @@ export class PianoSynthesizer {
     const curvedVel = this.applyVelocityCurve(velocity);
     const freq = midiToFrequency(midi, this.masterTuningHz);
 
-    // Stop any existing voice on the exact same note to prevent voice runaway
+    // Retrigger at the new note's start. Immediate stop would cut a note that
+    // was queued ahead for background-tab playback.
     if (this.activeVoices.has(midi)) {
       const prevVoice = this.activeVoices.get(midi);
-      prevVoice?.stop(0.04);
+      prevVoice?.stop(0.04, startTime);
       this.activeVoices.delete(midi);
     }
 
@@ -415,7 +487,16 @@ export class PianoSynthesizer {
         }
 
         if (stopSampleFn) {
-          this.activeVoices.set(midi, { stop: stopSampleFn });
+          this.activeVoices.set(midi, {
+            stop: (_delay?: number, atTime?: number) => {
+              const when = atTime ?? ctx.currentTime;
+              if (when <= ctx.currentTime + 0.03) {
+                stopSampleFn();
+                return;
+              }
+              this.runAtTime(when, stopSampleFn);
+            },
+          });
           setTimeout(() => {
             this.activeVoices.delete(midi);
           }, Math.max(duration + 4.0, 5.0) * 1000);
@@ -654,21 +735,8 @@ export class PianoSynthesizer {
     noteGain.gain.exponentialRampToValueAtTime(sustainLevel * 0.68, holdEndTime);
     noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + decayDuration);
 
-    return (stopDelay: number = 0.08) => {
-      try {
-        const now = ctx.currentTime;
-        noteGain.gain.cancelScheduledValues(now);
-        noteGain.gain.setValueAtTime(Math.max(0.0001, noteGain.gain.value), now);
-        // Gentle felt damper contact
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + stopDelay);
-        setTimeout(() => {
-          oscillators.forEach((o) => {
-            try {
-              o.stop();
-            } catch {}
-          });
-        }, (stopDelay + 0.05) * 1000);
-      } catch {}
+    return (stopDelay: number = 0.08, atTime?: number) => {
+      damperRelease(ctx, noteGain.gain, stopDelay, atTime, oscillators);
     };
   }
 
@@ -772,12 +840,8 @@ export class PianoSynthesizer {
     mod.stop(startTime + decay + 0.1);
     osc.stop(startTime + decay + 0.1);
 
-    return (delay = 0.1) => {
-      try {
-        const now = ctx.currentTime;
-        noteGain.gain.cancelScheduledValues(now);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + delay);
-      } catch {}
+    return (delay = 0.1, atTime?: number) => {
+      damperRelease(ctx, noteGain.gain, delay, atTime, [osc, mod]);
     };
   }
 
@@ -820,12 +884,8 @@ export class PianoSynthesizer {
     osc1.stop(startTime + ringTime + 0.1);
     osc2.stop(startTime + ringTime + 0.1);
 
-    return (delay = 0.08) => {
-      try {
-        const now = ctx.currentTime;
-        noteGain.gain.cancelScheduledValues(now);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + delay);
-      } catch {}
+    return (delay = 0.08, atTime?: number) => {
+      damperRelease(ctx, noteGain.gain, delay, atTime, [osc1, osc2]);
     };
   }
 
@@ -911,20 +971,8 @@ export class PianoSynthesizer {
     noteGain.gain.exponentialRampToValueAtTime(0.45 * velocity, startTime + 0.25);
     noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + ringTime);
 
-    return (delay = 0.12) => {
-      try {
-        const now = ctx.currentTime;
-        noteGain.gain.cancelScheduledValues(now);
-        noteGain.gain.setValueAtTime(Math.max(0.0001, noteGain.gain.value), now);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + delay);
-        setTimeout(() => {
-          oscillators.forEach((o) => {
-            try {
-              o.stop();
-            } catch {}
-          });
-        }, (delay + 0.06) * 1000);
-      } catch {}
+    return (delay = 0.12, atTime?: number) => {
+      damperRelease(ctx, noteGain.gain, delay, atTime, [...oscillators, pingMod, pingCarrier]);
     };
   }
 
@@ -956,12 +1004,8 @@ export class PianoSynthesizer {
     osc.start(startTime);
     osc.stop(startTime + decay + 0.05);
 
-    return (delay = 0.04) => {
-      try {
-        const now = ctx.currentTime;
-        noteGain.gain.cancelScheduledValues(now);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + delay);
-      } catch {}
+    return (delay = 0.04, atTime?: number) => {
+      damperRelease(ctx, noteGain.gain, delay, atTime, [osc]);
     };
   }
 

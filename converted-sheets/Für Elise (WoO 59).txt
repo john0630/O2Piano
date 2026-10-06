@@ -1,0 +1,73 @@
+# Title: Für Elise (WoO 59)
+# Artist: Ludwig van Beethoven
+# BPM: 132
+# TimeSignature: 3/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Beethoven’s beloved Bagatelle in A Minor featuring the authentic chromatic motif, arpeggiated bass, and C Major theme.
+# Popular: true
+
+Measure 1:
+RH: E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5
+LH: R:3.0
+
+Measure 2:
+RH: D5:0.5 C5:0.5 A4:2.0
+LH: A2:1.0 E3:1.0 A3:1.0
+
+Measure 3:
+RH: C4:0.5 E4:0.5 A4:0.5 B4:1.5
+LH: E2:1.0 E3:1.0 G#3:1.0
+
+Measure 4:
+RH: E4:0.5 G#4:0.5 B4:0.5 C5:1.5
+LH: A2:1.0 E3:1.0 A3:1.0
+
+Measure 5:
+RH: E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5
+LH: R:3.0
+
+Measure 6:
+RH: D5:0.5 C5:0.5 A4:2.0
+LH: A2:1.0 E3:1.0 A3:1.0
+
+Measure 7:
+RH: C4:0.5 E4:0.5 A4:0.5 B4:1.5
+LH: E2:1.0 E3:1.0 G#3:1.0
+
+Measure 8:
+RH: E4:0.5 C5:0.5 B4:0.5 A4:1.5
+LH: [A2,E3,A3]:3.0
+
+Measure 9:
+RH: C5:1.0 G4:1.0 E4:1.0
+LH: C3:1.0 G3:1.0 C4:1.0
+
+Measure 10:
+RH: G4:1.0 F4:1.0 D4:1.0
+LH: G2:1.0 D3:1.0 G3:1.0
+
+Measure 11:
+RH: E4:1.0 D4:1.0 C4:1.0
+LH: C3:1.0 G3:1.0 C4:1.0
+
+Measure 12:
+RH: B3:1.5 D4:0.5 B3:1.0
+LH: G2:1.0 D3:1.0 G3:1.0
+
+Measure 13:
+RH: E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5
+LH: R:3.0
+
+Measure 14:
+RH: D5:0.5 C5:0.5 A4:2.0
+LH: A2:1.0 E3:1.0 A3:1.0
+
+Measure 15:
+RH: C4:0.5 E4:0.5 A4:0.5 B4:1.5
+LH: E2:1.0 E3:1.0 G#3:1.0
+
+Measure 16:
+RH: E4:0.5 C5:0.5 B4:0.5 [A3,C4,E4,A4]:1.5
+LH: [A2,E3,A3]:3.0

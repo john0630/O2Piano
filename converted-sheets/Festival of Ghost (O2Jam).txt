@@ -1,0 +1,49 @@
+# Title: Festival of Ghost (幽灵盛典)
+# Artist: Zeron
+# BPM: 145
+# TimeSignature: 4/4
+# Difficulty: Hard
+# KeyMode: 64Key
+# Category: Featured
+# Description: Zeron’s legendary O2Jam gothic boss track (幽灵盛典) featuring relentless rapid staccato cascades, dramatic baroque flourishes, and pounding rhythm basslines.
+# Popular: true
+
+Measure 1:
+RH: D5:0.25 E5:0.25 F5:0.25 G5:0.25 A5:0.5 D6:0.5 C#6:0.5 E6:0.5 D6:1.0
+LH: D2:0.5 A2:0.5 D3:0.5 F3:0.5 A3:0.5 F3:0.5 D3:0.5 A2:0.5
+
+Measure 2:
+RH: F5:0.25 G5:0.25 A5:0.25 Bb5:0.25 C6:0.5 F6:0.5 E6:0.5 G6:0.5 F6:1.0
+LH: F2:0.5 C3:0.5 F3:0.5 A3:0.5 C4:0.5 A3:0.5 F3:0.5 C3:0.5
+
+Measure 3:
+RH: G5:0.25 A5:0.25 Bb5:0.25 C6:0.25 D6:0.5 G6:0.5 F#6:0.5 A6:0.5 G6:1.0
+LH: G2:0.5 D3:0.5 G3:0.5 Bb3:0.5 D4:0.5 Bb3:0.5 G3:0.5 D3:0.5
+
+Measure 4:
+RH: A5:0.5 C#6:0.5 E6:0.5 G6:0.5 F6:0.5 E6:0.5 D6:0.5 C#6:0.5
+LH: A1:0.5 E2:0.5 A2:0.5 C#3:0.5 E3:0.5 C#3:0.5 A2:0.5 E2:0.5
+
+Measure 5:
+RH: D6:0.25 C#6:0.25 D6:0.25 E6:0.25 F6:0.5 D6:0.5 Bb5:0.5 G5:0.5 E5:0.5 C#5:0.5
+LH: D2:0.5 A2:0.5 D3:0.5 F3:0.5 G2:0.5 D3:0.5 G3:0.5 Bb3:0.5
+
+Measure 6:
+RH: D5:0.5 F5:0.5 A5:0.5 D6:0.5 C#6:0.5 E6:0.5 A6:1.0
+LH: F2:0.5 C3:0.5 F3:0.5 A3:0.5 A1:0.5 E2:0.5 A2:0.5 C#3:0.5
+
+Measure 7:
+RH: D6:0.25 C#6:0.25 D6:0.25 E6:0.25 F6:0.25 E6:0.25 F6:0.25 G6:0.25 A6:0.5 F6:0.5 D6:0.5 F6:0.5
+LH: D2:0.25 A2:0.25 D3:0.25 F3:0.25 D2:0.25 A2:0.25 D3:0.25 F3:0.25 D2:0.25 A2:0.25 D3:0.25 F3:0.25 D2:0.25 A2:0.25 D3:0.25 F3:0.25
+
+Measure 8:
+RH: G6:0.5 E6:0.5 C#6:0.5 E6:0.5 D6:1.0 [D4,F4,A4,D5]:1.0
+LH: A1:0.25 E2:0.25 A2:0.25 C#3:0.25 A1:0.25 E2:0.25 A2:0.25 C#3:0.25 [D1,A1,D2]:2.0
+
+Measure 9:
+RH: [D5,F5,A5,D6]:0.5 [D5,F5,A5,D6]:0.5 R:0.5 [D5,F5,A5,D6]:0.5 [C#5,E5,A5,C#6]:1.0 [D5,F5,A5,D6]:1.0
+LH: [D2,A2,D3]:0.5 [D2,A2,D3]:0.5 R:0.5 [D2,A2,D3]:0.5 [A1,E2,A2]:1.0 [D2,A2,D3]:1.0
+
+Measure 10:
+RH: [D4,F4,A4,D5,F5,A5,D6]:4.0
+LH: [D1,A1,D2,F2,A2,D3]:4.0

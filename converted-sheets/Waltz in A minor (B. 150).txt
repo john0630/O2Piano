@@ -1,0 +1,97 @@
+# Title: Waltz in A minor (B. 150)
+# Artist: Frédéric Chopin
+# BPM: 132
+# TimeSignature: 3/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Chopin’s nostalgic posthumous waltz in A Minor featuring poignant cantabile phrasing and classic waltz bass.
+# Popular: true
+
+Measure 1:
+RH: R:3.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 2:
+RH: R:3.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 3:
+RH: R:3.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 4:
+RH: R:3.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 5:
+RH: E5:1.5 D5:0.5 C5:0.5 B4:0.5
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 6:
+RH: A4:1.0 C5:1.0 E5:1.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 7:
+RH: B4:2.0 E4:1.0
+LH: E2:1.0 [B3,D4,G#4]:1.0 [B3,D4,G#4]:1.0
+
+Measure 8:
+RH: G#4:2.0 E4:1.0
+LH: E2:1.0 [B3,D4,G#4]:1.0 [B3,D4,G#4]:1.0
+
+Measure 9:
+RH: A4:2.0 C5:1.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 10:
+RH: D5:2.0 F5:1.0
+LH: D3:1.0 [F4,A4,D5]:1.0 [F4,A4,D5]:1.0
+
+Measure 11:
+RH: E5:1.5 D5:0.5 C5:0.5 B4:0.5
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 12:
+RH: A4:1.0 C5:1.0 E5:1.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 13:
+RH: B4:2.0 G#4:1.0
+LH: E2:1.0 [B3,D4,G#4]:1.0 [B3,D4,G#4]:1.0
+
+Measure 14:
+RH: A4:3.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 15:
+RH: C5:1.0 B4:1.0 C5:1.0
+LH: C3:1.0 [E4,G4,C5]:1.0 [E4,G4,C5]:1.0
+
+Measure 16:
+RH: E5:2.0 D5:1.0
+LH: G2:1.0 [D4,F4,G4,B4]:1.0 [D4,F4,G4,B4]:1.0
+
+Measure 17:
+RH: C5:1.0 B4:1.0 C5:1.0
+LH: C3:1.0 [E4,G4,C5]:1.0 [E4,G4,C5]:1.0
+
+Measure 18:
+RH: G5:2.0 F5:1.0
+LH: G2:1.0 [D4,F4,G4,B4]:1.0 [D4,F4,G4,B4]:1.0
+
+Measure 19:
+RH: E5:1.5 D5:0.5 C5:0.5 B4:0.5
+LH: C3:1.0 [E4,G4,C5]:1.0 [E4,G4,C5]:1.0
+
+Measure 20:
+RH: A4:1.0 C5:1.0 E5:1.0
+LH: A2:1.0 [C4,E4,A4]:1.0 [C4,E4,A4]:1.0
+
+Measure 21:
+RH: B4:2.0 G#4:1.0
+LH: E2:1.0 [B3,D4,G#4]:1.0 [B3,D4,G#4]:1.0
+
+Measure 22:
+RH: [C4,E4,A4]:3.0
+LH: [A2,E3,A3]:3.0

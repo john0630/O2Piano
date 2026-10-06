@@ -1,0 +1,13 @@
+# Title: Twinkle Twinkle Little Star
+# Artist: W. A. Mozart / French Folk Song
+# BPM: 108
+# Difficulty: Easy
+# KeyMode: 28Key
+# Category: Classical
+# Description: Charming classical melody for beginners with full octave accompaniment.
+[C3,C4]:1.0 [C3,C4]:1.0 [G3,G4]:1.0 [G3,G4]:1.0 [A3,A4]:1.0 [A3,A4]:1.0 [G3,G4]:2.0
+[F3,F4]:1.0 [F3,F4]:1.0 [E3,E4]:1.0 [E3,E4]:1.0 [D3,D4]:1.0 [D3,D4]:1.0 [C3,C4]:2.0
+[G3,G4]:1.0 [G3,G4]:1.0 [F3,F4]:1.0 [F3,F4]:1.0 [E3,E4]:1.0 [E3,E4]:1.0 [D3,D4]:2.0
+[G3,G4]:1.0 [G3,G4]:1.0 [F3,F4]:1.0 [F3,F4]:1.0 [E3,E4]:1.0 [E3,E4]:1.0 [D3,D4]:2.0
+[C3,C4]:1.0 [C3,C4]:1.0 [G3,G4]:1.0 [G3,G4]:1.0 [A3,A4]:1.0 [A3,A4]:1.0 [G3,G4]:2.0
+[F3,F4]:1.0 [F3,F4]:1.0 [E3,E4]:1.0 [E3,E4]:1.0 [D3,D4]:1.0 [D3,D4]:1.0 [C3,C4]:2.0

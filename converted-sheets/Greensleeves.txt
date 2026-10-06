@@ -1,0 +1,41 @@
+# Title: Greensleeves
+# Artist: Traditional English Folk
+# BPM: 84
+# TimeSignature: 6/8
+# Difficulty: Easy
+# KeyMode: 28Key
+# Category: Classical
+# Description: Timeless English folk melody in A minor — lyrical cantabile theme with simple waltz accompaniment.
+# Popular: true
+
+Measure 1:
+RH: A4:1.0 C5:1.0 D5:0.5 E5:0.5
+LH: A2:1.0 [C4,E4]:2.0
+
+Measure 2:
+RH: F5:1.5 E5:0.5 D5:1.0
+LH: D3:1.0 [F4,A4]:2.0
+
+Measure 3:
+RH: C5:1.0 A4:0.5 B4:0.5 C5:0.5 D5:0.5
+LH: A2:1.0 [C4,E4]:2.0
+
+Measure 4:
+RH: B4:1.5 G4:0.5 E4:1.0
+LH: E2:1.0 [B3,E4]:2.0
+
+Measure 5:
+RH: A4:1.0 C5:1.0 D5:0.5 E5:0.5
+LH: A2:1.0 [C4,E4]:2.0
+
+Measure 6:
+RH: F5:1.5 E5:0.5 D5:1.0
+LH: D3:1.0 [F4,A4]:2.0
+
+Measure 7:
+RH: C5:0.5 B4:0.5 A4:1.0 G#4:1.0
+LH: A2:1.0 [C4,E4]:1.0 [E2,B3,E4]:1.0
+
+Measure 8:
+RH: A4:2.0 [A3,C4,E4,A4]:1.0
+LH: [A2,E3,A3]:3.0

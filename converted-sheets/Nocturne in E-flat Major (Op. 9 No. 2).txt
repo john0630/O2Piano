@@ -1,0 +1,24 @@
+# Title: Nocturne in E-flat Major (Op. 9 No. 2)
+# Artist: Frédéric Chopin
+# BPM: 64
+# TimeSignature: 4/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Chopin’s lyrical Romantic nocturne in Eb Major featuring rich waltz bass and expressive ornamentation.
+
+Measure 1:
+RH: Bb4:0.5 G5:1.5 F5:0.5 G5:0.5 Eb5:0.5 Bb4:1.0
+LH: Eb2:1.0 [G3,Bb3,Eb4]:1.0 [G3,Bb3,Eb4]:1.0 Eb2:1.0
+
+Measure 2:
+RH: C5:1.0 Eb5:1.0 Ab5:1.0 G5:1.0
+LH: C3:1.0 [Eb4,Ab4,C5]:1.0 Ab2:1.0 [Eb4,Ab4,C5]:1.0
+
+Measure 3:
+RH: F5:1.5 Eb5:0.5 F5:0.5 D5:0.5 Bb4:1.0
+LH: Bb2:1.0 [D4,F4,Ab4]:1.0 Bb2:1.0 [D4,F4,Ab4]:1.0
+
+Measure 4:
+RH: Eb5:3.0 [Eb4,G4,Bb4,Eb5]:1.0
+LH: Eb2:1.0 [G3,Bb3,Eb4]:1.0 [Eb2,Bb2,Eb3]:2.0

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { SongData, GameNote, GameSettings, GameStats, LaneConfig, JudgmentType } from '../types/game';
 import { audioSynthesizer, noteNameToMidi } from '../audio/PianoSynthesizer';
+import { selectNotesToSchedule, subscribeHiddenTabTicks } from '../audio/backgroundPlayback';
 import { midiManager } from '../audio/MidiManager';
 import { assignLaneForNote } from '../utils/songParser';
 import { JUDGMENT_WINDOWS, JUDGMENT_SCORES, DEFAULT_KEY_BINDINGS } from '../utils/laneConfig';
@@ -30,6 +31,8 @@ interface GameHighwayProps {
   settings: GameSettings;
   isPlaying: boolean;
   isPaused: boolean;
+  /** Changes on every Start Play / Play Again so a finished clock cannot linger. */
+  playSessionId: number;
   laneConfigs: LaneConfig[];
   onSongEnd: (finalStats: GameStats) => void;
   onStatsUpdate: (stats: GameStats) => void;
@@ -48,6 +51,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
   settings,
   isPlaying,
   isPaused,
+  playSessionId,
   laneConfigs,
   onSongEnd,
   onStatsUpdate,
@@ -79,6 +83,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
   const pauseTimeOffsetRef = useRef<number>(0);
   const lastFrameTimeRef = useRef<number>(performance.now());
   const currentSongTimeRef = useRef<number>(0);
+  const songEndedRef = useRef(false);
 
   // Statistics tracker
   const statsRef = useRef<GameStats>({
@@ -99,8 +104,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
   const particleSystemRef = useRef<ParticleSystem>(new ParticleSystem());
   const animationFrameIdRef = useRef<number | null>(null);
 
-  // Reset notes and stats when song changes
-  useEffect(() => {
+  const resetPlaySession = useCallback(() => {
     notesRef.current = notesForPlay(song.notes).map((n) => ({
       ...n,
       hit: false,
@@ -124,11 +128,28 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
 
     recentJudgmentsRef.current = [];
     particleSystemRef.current.clear();
+    pressedLanesRef.current.clear();
+    setPressedLanesState([]);
     currentSongTimeRef.current = 0;
     startTimeRef.current = null;
     pauseTimeOffsetRef.current = 0;
+    lastFrameTimeRef.current = performance.now();
+    songEndedRef.current = false;
     onStatsUpdate(statsRef.current);
-  }, [song, onStatsUpdate]);
+    onCurrentTimeUpdate(0);
+  }, [song.notes, onStatsUpdate, onCurrentTimeUpdate]);
+
+  // Reset notes and stats when song changes
+  useEffect(() => {
+    resetPlaySession();
+  }, [song, resetPlaySession]);
+
+  // Play Again / Start Play bumps playSessionId so a finished songTime cannot
+  // immediately re-fire onSongEnd and stick on the summary modal.
+  useEffect(() => {
+    if (playSessionId === 0) return;
+    resetPlaySession();
+  }, [playSessionId, resetPlaySession]);
 
   // Responsive sizing for 7, 14, 28, and 64 key lanes
   useEffect(() => {
@@ -185,7 +206,15 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
   }, []);
 
   const recordJudgment = useCallback(
-    (judgment: JudgmentType, lane: number, targetNoteName: string, midi: number, duration: number) => {
+    (
+      judgment: JudgmentType,
+      lane: number,
+      targetNoteName: string,
+      midi: number,
+      duration: number,
+      when?: number,
+      silent?: boolean
+    ) => {
       const stats = statsRef.current;
       const isAuto = settings.playMode === 'auto';
 
@@ -221,13 +250,20 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
         const comboMultiplier = Math.min(1.2, 1 + stats.combo * 0.002);
         stats.score = Math.min(1000000, Math.round(stats.score + baseNoteScore * weight * comboMultiplier));
 
-        // Play exact note frequency
-        audioSynthesizer.playNote(midi, duration, 0.9);
-        // Forward note to external MIDI output if connected
-        midiManager.sendNoteOn(midi, 0.9, duration);
+        if (!silent) {
+          // `when` is an audio-clock time so a hidden tab can queue the note.
+          audioSynthesizer.playNote(midi, duration, 0.9, when);
+          const ctx = audioSynthesizer.getAudioContext();
+          const midiLead = when === undefined || !ctx ? 0 : when - ctx.currentTime;
+          if (midiLead <= 0.05) {
+            midiManager.sendNoteOn(midi, 0.9, duration);
+          } else if (when !== undefined) {
+            audioSynthesizer.runAtTime(when, () => midiManager.sendNoteOn(midi, 0.9, duration));
+          }
+        }
 
         // Spawn hit particle burst
-        if (settings.enableHitParticles && canvasRef.current) {
+        if (!silent && settings.enableHitParticles && canvasRef.current) {
           const numLanes = laneConfigs.length;
           const laneWidth = highwayWidth / numLanes;
           const hitLineY = highwayHeight - 48;
@@ -477,7 +513,10 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
         }
 
         if (songTime > song.duration) {
-          onSongEnd(statsRef.current);
+          if (!songEndedRef.current) {
+            songEndedRef.current = true;
+            onSongEnd(statsRef.current);
+          }
           return;
         }
       }
@@ -766,6 +805,61 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
     onSongEnd,
     onCurrentTimeUpdate,
   ]);
+
+  // Auto concert keeps sounding after the tab is hidden. The frame loop is paused
+  // in a background tab, so notes are queued on the audio clock instead.
+  useEffect(() => {
+    if (!isPlaying || isPaused || settings.playMode !== 'auto') return;
+
+    const scheduleAhead = () => {
+      // requestAnimationFrame stops when the tab is hidden, and some browsers
+      // pause it without flipping document.hidden. Either case leaves the clock stalled.
+      const frameStalled = performance.now() - lastFrameTimeRef.current > 250;
+      if (songEndedRef.current || (!document.hidden && !frameStalled)) return;
+      if (startTimeRef.current === null) {
+        startTimeRef.current = performance.now() - pauseTimeOffsetRef.current;
+      }
+
+      const ctx = audioSynthesizer.init();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      const rate = settings.playbackRate || 1;
+      const songTime = ((performance.now() - startTimeRef.current) / 1000) * rate;
+      currentSongTimeRef.current = songTime;
+      onCurrentTimeUpdate(songTime);
+
+      if (songTime > song.duration) {
+        if (!songEndedRef.current) {
+          songEndedRef.current = true;
+          onSongEnd(statsRef.current);
+        }
+        return;
+      }
+
+      const { play, skipLate } = selectNotesToSchedule(
+        notesRef.current,
+        songTime,
+        rate,
+        (note) => note.hit || note.missed,
+        0.55
+      );
+      for (const note of skipLate) {
+        note.hit = true;
+        note.judgment = 'MARVELOUS';
+        recordJudgment('MARVELOUS', note.lane, note.note, note.midi, note.duration, undefined, true);
+      }
+      for (const note of play) {
+        note.hit = true;
+        note.judgment = 'MARVELOUS';
+        const secondsUntil = Math.max(0, (note.time - songTime) / rate);
+        recordJudgment('MARVELOUS', note.lane, note.note, note.midi, note.duration, ctx.currentTime + secondsUntil);
+      }
+    };
+
+    return subscribeHiddenTabTicks(scheduleAhead);
+  }, [isPlaying, isPaused, settings.playMode, settings.playbackRate, song.duration, recordJudgment, onSongEnd, onCurrentTimeUpdate]);
 
   return (
     <div ref={containerRef} className="flex flex-col items-center select-none w-full max-w-6xl mx-auto overflow-x-auto pb-2">

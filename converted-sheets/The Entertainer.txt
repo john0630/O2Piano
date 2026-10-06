@@ -1,0 +1,73 @@
+# Title: The Entertainer
+# Artist: Scott Joplin
+# BPM: 90
+# TimeSignature: 2/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Joplin’s legendary 1902 ragtime two-step featuring syncopated melodies, lively chromatic hooks, and classic stride bass.
+# Popular: true
+
+Measure 1:
+RH: D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5
+LH: R:2.0
+
+Measure 2:
+RH: E4:0.25 C5:1.75
+LH: R:2.0
+
+Measure 3:
+RH: C5:0.25 D5:0.25 D#5:0.25 E5:0.25 C5:0.25 D5:0.25 E5:0.5
+LH: R:2.0
+
+Measure 4:
+RH: B4:0.5 D5:0.5 C5:1.0
+LH: [G3,B3,D4]:1.0 [C3,E3,G3,C4]:1.0
+
+Measure 5:
+RH: R:1.0 D4:0.25 D#4:0.25 E4:0.25 C5:0.5
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 6:
+RH: E4:0.25 C5:0.5 E4:0.25 C5:1.0
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 7:
+RH: R:0.5 A4:0.25 B4:0.25 C5:0.25 D5:0.25 D#5:0.25 E5:0.25
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 8:
+RH: C5:0.25 D5:0.25 E5:0.5 C5:0.25 D5:0.25 C5:0.5
+LH: F3:0.5 [A3,C4,F4]:0.5 C3:0.5 [A3,C4,F4]:0.5
+
+Measure 9:
+RH: E5:0.5 C5:0.25 D5:0.25 E5:0.5 C5:0.25 D5:0.25
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 10:
+RH: C5:1.0 R:1.0
+LH: C3:0.5 [E3,G3,C4]:0.5 [C3,E3,G3,C4]:1.0
+
+Measure 11:
+RH: D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 12:
+RH: E4:0.25 C5:1.75
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 13:
+RH: C5:0.25 D5:0.25 D#5:0.25 E5:0.25 C5:0.25 D5:0.25 E5:0.5
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 14:
+RH: B4:0.5 D5:0.5 C5:1.0
+LH: [G2,G3]:0.5 [F3,G3,B3]:0.5 [C3,E3,G3,C4]:1.0
+
+Measure 15:
+RH: D5:0.25 D#5:0.25 E5:0.25 C5:0.5 D5:0.25 E5:0.5
+LH: C3:0.5 [E3,G3,C4]:0.5 G2:0.5 [E3,G3,C4]:0.5
+
+Measure 16:
+RH: B4:0.5 D5:0.5 C5:1.0
+LH: G2:0.5 [F3,G3,B3]:0.5 [C3,E3,G3,C4]:1.0

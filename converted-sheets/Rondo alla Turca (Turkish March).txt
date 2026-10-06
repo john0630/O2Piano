@@ -1,0 +1,101 @@
+# Title: Rondo alla Turca (Turkish March)
+# Artist: Wolfgang Amadeus Mozart
+# BPM: 124
+# TimeSignature: 2/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Mozart’s exuberant Turkish March from Piano Sonata No. 11 (K. 331), featuring crisp 16th-note runs and grand marching chords.
+# Popular: true
+
+Measure 1:
+RH: R:1.0 B4:0.25 A4:0.25 G#4:0.25 A4:0.25
+LH: R:2.0
+
+Measure 2:
+RH: C5:0.5 R:0.5 D5:0.25 C5:0.25 B4:0.25 C5:0.25
+LH: [A2,E3,A3]:0.5 R:0.5 [A2,E3,A3]:0.5 R:0.5
+
+Measure 3:
+RH: E5:0.5 R:0.5 F5:0.25 E5:0.25 D#5:0.25 E5:0.25
+LH: [A2,E3,A3]:0.5 R:0.5 [A2,E3,A3]:0.5 R:0.5
+
+Measure 4:
+RH: B5:0.25 A5:0.25 G#5:0.25 A5:0.25 B5:0.25 A5:0.25 G#5:0.25 A5:0.25
+LH: [A2,E3,A3]:1.0 [A2,E3,A3]:1.0
+
+Measure 5:
+RH: C6:1.0 A5:0.5 C6:0.5
+LH: [A2,C3,E3]:1.0 [A2,C3,E3]:1.0
+
+Measure 6:
+RH: B5:0.5 G5:0.5 A5:0.5 F#5:0.5
+LH: [G2,B2,D3]:1.0 [D2,F#2,A2]:1.0
+
+Measure 7:
+RH: G5:1.0 E5:0.5 G5:0.5
+LH: [E2,G2,B2]:1.0 [E2,G2,B2]:1.0
+
+Measure 8:
+RH: F#5:0.5 D#5:0.5 E5:0.5 C#5:0.5
+LH: [B1,D#2,F#2]:1.0 [E2,G2,B2]:1.0
+
+Measure 9:
+RH: B4:0.5 R:0.5 B4:0.25 A4:0.25 G#4:0.25 A4:0.25
+LH: [B1,F#2,B2]:1.0 R:1.0
+
+Measure 10:
+RH: C5:0.5 R:0.5 D5:0.25 C5:0.25 B4:0.25 C5:0.25
+LH: [A2,E3,A3]:0.5 R:0.5 [A2,E3,A3]:0.5 R:0.5
+
+Measure 11:
+RH: E5:0.5 R:0.5 F5:0.25 E5:0.25 D#5:0.25 E5:0.25
+LH: [A2,E3,A3]:0.5 R:0.5 [A2,E3,A3]:0.5 R:0.5
+
+Measure 12:
+RH: B5:0.25 A5:0.25 G#5:0.25 A5:0.25 B5:0.25 A5:0.25 G#5:0.25 A5:0.25
+LH: [A2,E3,A3]:1.0 [A2,E3,A3]:1.0
+
+Measure 13:
+RH: C6:1.0 A5:0.5 C6:0.5
+LH: [A2,C3,E3]:1.0 [A2,C3,E3]:1.0
+
+Measure 14:
+RH: B5:0.5 A5:0.5 B5:0.5 G#5:0.5
+LH: [D3,F3,A3]:1.0 [E2,G#2,B2]:1.0
+
+Measure 15:
+RH: A5:1.5 R:0.5
+LH: [A2,E3,A3]:1.0 [A2,E3,A3]:1.0
+
+Measure 16:
+RH: [C#5,A5]:0.5 [C#5,A5]:0.5 [D5,B5]:0.5 [D5,B5]:0.5
+LH: [A2,A3]:0.5 [E3,C#4]:0.5 [A2,A3]:0.5 [E3,C#4]:0.5
+
+Measure 17:
+RH: [E5,C#6]:1.0 [D5,B5]:0.5 [C#5,A5]:0.5
+LH: [A2,A3]:0.5 [E3,C#4]:0.5 [A2,A3]:0.5 [E3,C#4]:0.5
+
+Measure 18:
+RH: [B4,G#5]:0.5 [C#5,A5]:0.5 [D5,B5]:0.5 [B4,G#5]:0.5
+LH: [E2,E3]:0.5 [B2,G#3]:0.5 [E2,E3]:0.5 [B2,G#3]:0.5
+
+Measure 19:
+RH: [C#5,A5]:1.5 R:0.5
+LH: [A2,A3]:0.5 [E3,C#4]:0.5 [A2,A3]:1.0
+
+Measure 20:
+RH: [C#5,A5]:0.5 [C#5,A5]:0.5 [D5,B5]:0.5 [D5,B5]:0.5
+LH: [A2,A3]:0.5 [E3,C#4]:0.5 [A2,A3]:0.5 [E3,C#4]:0.5
+
+Measure 21:
+RH: [E5,C#6]:1.0 [D5,B5]:0.5 [C#5,A5]:0.5
+LH: [A2,A3]:0.5 [E3,C#4]:0.5 [A2,A3]:0.5 [E3,C#4]:0.5
+
+Measure 22:
+RH: [B4,G#5]:0.5 [C#5,A5]:0.5 [D5,B5]:0.5 [B4,G#5]:0.5
+LH: [E2,E3]:0.5 [B2,G#3]:0.5 [E2,E3]:0.5 [B2,G#3]:0.5
+
+Measure 23:
+RH: [C#5,A5]:1.0 [A4,C#5,E5,A5]:1.0
+LH: [A2,A3]:1.0 [A2,E3,A3]:1.0

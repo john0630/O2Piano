@@ -1,0 +1,49 @@
+# Title: Beethoven Virus
+# Artist: Diana / Banya (O2Jam Arr.)
+# BPM: 162
+# TimeSignature: 4/4
+# Difficulty: Hard
+# KeyMode: 64Key
+# Category: Featured
+# Description: The high-speed 162 BPM viral rhythm game anthem adapting Beethoven’s Sonata Pathétique 3rd Mvt with relentless driving beats and aggressive piano runs.
+# Popular: true
+
+Measure 1:
+RH: R:1.0 G4:0.5 C5:0.5 D5:0.5 Eb5:0.5 F5:0.5 D5:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 G2:0.5 C2:0.5 G2:0.5 C3:0.5 G2:0.5
+
+Measure 2:
+RH: Eb5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 G4:0.5 G4:1.0
+LH: G2:0.5 D3:0.5 G3:0.5 D3:0.5 G2:0.5 D3:0.5 G3:0.5 D3:0.5
+
+Measure 3:
+RH: C5:0.5 D5:0.5 Eb5:0.5 F5:0.5 G5:0.5 Eb5:0.5 C5:0.5 Eb5:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 G2:0.5 C2:0.5 G2:0.5 C3:0.5 G2:0.5
+
+Measure 4:
+RH: D5:0.5 F5:0.5 Ab5:0.5 F5:0.5 G5:1.0 G4:1.0
+LH: F2:0.5 C3:0.5 F3:0.5 C3:0.5 G2:0.5 D3:0.5 G3:0.5 D3:0.5
+
+Measure 5:
+RH: C5:0.5 D5:0.5 Eb5:0.5 F5:0.5 G5:0.5 C6:0.5 B5:0.5 C6:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 G2:0.5 C2:0.5 G2:0.5 C3:0.5 G2:0.5
+
+Measure 6:
+RH: D6:0.5 G5:0.5 F5:0.5 D5:0.5 Eb5:0.5 C5:0.5 B4:0.5 G4:0.5
+LH: G2:0.5 D3:0.5 G3:0.5 D3:0.5 G2:0.5 D3:0.5 G3:0.5 D3:0.5
+
+Measure 7:
+RH: C5:0.25 D5:0.25 Eb5:0.25 F5:0.25 G5:0.25 Ab5:0.25 Bb5:0.25 C6:0.25 D6:0.5 B5:0.5 G5:0.5 F5:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 G2:0.5 G2:0.5 D3:0.5 G3:0.5 D3:0.5
+
+Measure 8:
+RH: Eb5:0.5 C5:0.5 D5:0.5 B4:0.5 C5:2.0
+LH: Ab1:0.5 Eb2:0.5 G1:0.5 D2:0.5 [C1,G1,C2]:2.0
+
+Measure 9:
+RH: [Eb5,G5,C6]:0.5 [Eb5,G5,C6]:0.5 [D5,F5,B5]:0.5 [D5,F5,B5]:0.5 [C5,Eb5,G5,C6]:1.0 [C5,Eb5,G5,C6]:1.0
+LH: [C2,G2,C3]:0.5 [C2,G2,C3]:0.5 [G2,D3,G3]:0.5 [G2,D3,G3]:0.5 [C2,G2,C3]:1.0 [C2,G2,C3]:1.0
+
+Measure 10:
+RH: [F5,Ab5,D6]:0.5 [Eb5,G5,C6]:0.5 [D5,F5,B5]:0.5 [C5,Eb5,G5]:0.5 [C5,Eb5,G5,C6]:2.0
+LH: [F2,C3,F3]:0.5 [C2,G2,C3]:0.5 [G2,D3,G3]:0.5 [G1,D2,G2]:0.5 [C1,G1,C2,Eb2,G2,C3]:2.0

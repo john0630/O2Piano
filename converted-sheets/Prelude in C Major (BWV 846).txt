@@ -1,0 +1,40 @@
+# Title: Prelude in C Major (BWV 846)
+# Artist: J. S. Bach
+# BPM: 76
+# TimeSignature: 4/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Bach’s celebrated 16-note arpeggiated prelude from The Well-Tempered Clavier without pauses.
+
+Measure 1:
+RH: E4:0.25 G4:0.25 C5:0.25 E5:0.25 G4:0.25 C5:0.25 E5:0.25 E4:0.25 G4:0.25 C5:0.25 E5:0.25 G4:0.25 C5:0.25 E5:0.25
+LH: C3:2.0 C3:2.0
+
+Measure 2:
+RH: D4:0.25 A4:0.25 D5:0.25 F5:0.25 A4:0.25 D5:0.25 F5:0.25 D4:0.25 A4:0.25 D5:0.25 F5:0.25 A4:0.25 D5:0.25 F5:0.25
+LH: C3:2.0 C3:2.0
+
+Measure 3:
+RH: D4:0.25 G4:0.25 D5:0.25 F5:0.25 G4:0.25 D5:0.25 F5:0.25 D4:0.25 G4:0.25 D5:0.25 F5:0.25 G4:0.25 D5:0.25 F5:0.25
+LH: B2:2.0 B2:2.0
+
+Measure 4:
+RH: E4:0.25 G4:0.25 C5:0.25 E5:0.25 G4:0.25 C5:0.25 E5:0.25 E4:0.25 G4:0.25 C5:0.25 E5:0.25 G4:0.25 C5:0.25 E5:0.25
+LH: C3:2.0 C3:2.0
+
+Measure 5:
+RH: E4:0.25 A4:0.25 C5:0.25 E5:0.25 A4:0.25 C5:0.25 E5:0.25 E4:0.25 A4:0.25 C5:0.25 E5:0.25 A4:0.25 C5:0.25 E5:0.25
+LH: C3:2.0 C3:2.0
+
+Measure 6:
+RH: D4:0.25 F#4:0.25 C5:0.25 D5:0.25 F#4:0.25 C5:0.25 D5:0.25 D4:0.25 F#4:0.25 C5:0.25 D5:0.25 F#4:0.25 C5:0.25 D5:0.25
+LH: C3:2.0 C3:2.0
+
+Measure 7:
+RH: D4:0.25 G4:0.25 B4:0.25 D5:0.25 G4:0.25 B4:0.25 D5:0.25 D4:0.25 G4:0.25 B4:0.25 D5:0.25 G4:0.25 B4:0.25 D5:0.25
+LH: B2:2.0 B2:2.0
+
+Measure 8:
+RH: [C3,E4,G4,C5]:4.0
+LH: [C2,G2,C3]:4.0

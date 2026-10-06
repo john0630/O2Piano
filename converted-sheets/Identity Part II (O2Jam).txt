@@ -1,0 +1,49 @@
+# Title: Identity Part II
+# Artist: SHK
+# BPM: 142
+# TimeSignature: 4/4
+# Difficulty: Hard
+# KeyMode: 64Key
+# Category: Featured
+# Description: SHK’s iconic high-energy O2Jam trance anthem featuring blazing synth arpeggios, syncopated power hooks, and driving basslines.
+# Popular: true
+
+Measure 1:
+RH: E4:0.25 G4:0.25 B4:0.25 E5:0.25 G5:0.5 F#5:0.5 E5:0.5 D5:0.5 B4:0.5 D5:0.5
+LH: E2:0.5 B2:0.5 E3:0.5 G3:0.5 B3:0.5 G3:0.5 E3:0.5 B2:0.5
+
+Measure 2:
+RH: E5:1.0 B4:0.5 G4:0.5 A4:0.5 B4:0.5 D5:0.5 B4:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 E3:0.5 G3:0.5 E3:0.5 C3:0.5 G2:0.5
+
+Measure 3:
+RH: C5:0.5 D5:0.5 E5:0.5 G5:0.5 F#5:1.0 D5:0.5 F#5:0.5
+LH: D2:0.5 A2:0.5 D3:0.5 F#3:0.5 A3:0.5 F#3:0.5 D3:0.5 A2:0.5
+
+Measure 4:
+RH: G5:0.5 F#5:0.5 E5:0.5 D5:0.5 B4:1.0 D5:1.0
+LH: B1:0.5 F#2:0.5 B2:0.5 D#3:0.5 F#3:0.5 D#3:0.5 B2:0.5 F#2:0.5
+
+Measure 5:
+RH: E5:0.5 B4:0.5 E5:0.5 G5:0.5 B5:1.0 A5:0.5 G5:0.5
+LH: E2:0.5 B2:0.5 E3:0.5 G3:0.5 B3:0.5 G3:0.5 E3:0.5 B2:0.5
+
+Measure 6:
+RH: A5:0.5 E5:0.5 A5:0.5 C6:0.5 E6:1.0 D6:0.5 C6:0.5
+LH: C2:0.5 G2:0.5 C3:0.5 E3:0.5 G3:0.5 E3:0.5 C3:0.5 G2:0.5
+
+Measure 7:
+RH: B5:0.5 G5:0.5 B5:0.5 D6:0.5 F#6:1.0 E6:0.5 D6:0.5
+LH: D2:0.5 A2:0.5 D3:0.5 F#3:0.5 A3:0.5 F#3:0.5 D3:0.5 A2:0.5
+
+Measure 8:
+RH: E6:0.5 B5:0.5 G5:0.5 E5:0.5 [E4,G4,B4,E5]:2.0
+LH: B1:0.5 F#2:0.5 B2:0.5 D#3:0.5 [E1,B1,E2]:2.0
+
+Measure 9:
+RH: [E5,G5,B5,E6]:0.5 [E5,G5,B5,E6]:0.5 R:0.5 [D5,F#5,A5,D6]:0.5 [E5,G5,B5,E6]:1.0 [E5,G5,B5,E6]:1.0
+LH: [E2,B2,E3]:0.5 [E2,B2,E3]:0.5 R:0.5 [D2,A2,D3]:0.5 [E2,B2,E3]:1.0 [E2,B2,E3]:1.0
+
+Measure 10:
+RH: [C5,E5,G5,C6]:0.5 [D5,F#5,A5,D6]:0.5 [E5,G5,B5,E6]:1.0 [E4,B4,E5,G5,B5,E6]:2.0
+LH: [C2,G2,C3]:0.5 [D2,A2,D3]:0.5 [E2,B2,E3]:1.0 [E1,B1,E2,G2,B2,E3]:2.0

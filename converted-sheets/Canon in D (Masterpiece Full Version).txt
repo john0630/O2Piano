@@ -1,0 +1,93 @@
+# Title: Canon in D (Masterpiece Full Version)
+# Artist: Johann Pachelbel
+# BPM: 74
+# TimeSignature: 4/4
+# Difficulty: Normal
+# KeyMode: 28Key
+# Category: Classical
+# Description: Pachelbel’s complete masterpiece in D Major: ground bass exposition, noble canon, quarter-note themes, flowing 8th notes, virtuoso 16th cascades, and grand finale.
+# Popular: true
+
+Measure 1:
+RH: F#4:1.0 E4:1.0 D4:1.0 C#4:1.0
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 2:
+RH: B3:1.0 A3:1.0 B3:1.0 C#4:1.0
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 3:
+RH: D5:1.0 C#5:1.0 B4:1.0 A4:1.0
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 4:
+RH: G4:1.0 F#4:1.0 G4:1.0 E4:1.0
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 5:
+RH: D4:0.5 F#4:0.5 A4:0.5 G4:0.5 F#4:0.5 D4:0.5 F#4:0.5 E4:0.5
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 6:
+RH: D4:0.5 B3:0.5 D4:0.5 A4:0.5 G4:0.5 B4:0.5 A4:0.5 G4:0.5
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 7:
+RH: F#4:0.5 D4:0.5 E4:0.5 C#5:0.5 D5:0.5 F#5:0.5 A5:0.5 A4:0.5
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 8:
+RH: B4:0.5 G4:0.5 A4:0.5 F#4:0.5 D4:0.5 D5:0.5 D5:0.5 C#5:0.5
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 9:
+RH: D5:0.25 C#5:0.25 D5:0.25 D4:0.25 C#4:0.25 A4:0.25 E4:0.25 F#4:0.25 D4:0.25 D5:0.25 C#5:0.25 B4:0.25 C#5:0.25 F#4:0.25 A4:0.25 B4:0.25
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 10:
+RH: G4:0.25 F#4:0.25 E4:0.25 G4:0.25 F#4:0.25 E4:0.25 D4:0.25 C#4:0.25 B3:0.25 A3:0.25 G3:0.25 F#3:0.25 E3:0.25 G3:0.25 F#3:0.25 E3:0.25
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 11:
+RH: D4:0.25 E4:0.25 F#4:0.25 G4:0.25 A4:0.25 E4:0.25 A4:0.25 G4:0.25 F#4:0.25 B4:0.25 A4:0.25 G4:0.25 A4:0.25 G4:0.25 F#4:0.25 E4:0.25
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 12:
+RH: D4:0.25 B3:0.25 B4:0.25 C#5:0.25 D5:0.25 C#5:0.25 B4:0.25 A4:0.25 G4:0.25 F#4:0.25 E4:0.25 B4:0.25 A4:0.25 B4:0.25 A4:0.25 G4:0.25
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 13:
+RH: F#5:0.5 D5:0.5 E5:0.5 C#5:0.5 D5:0.5 B4:0.5 C#5:0.5 A4:0.5
+LH: [D3,A3]:1.0 [A2,E3]:1.0 [B2,F#3]:1.0 [F#2,C#3]:1.0
+
+Measure 14:
+RH: B4:0.5 G4:0.5 A4:0.5 F#4:0.5 G4:0.5 E4:0.5 F#4:0.5 D4:0.5
+LH: [G2,D3]:1.0 [D2,A2]:1.0 [G2,D3]:1.0 [A2,E3]:1.0
+
+Measure 15:
+RH: F#4:0.5 A4:0.5 E4:0.5 A4:0.5 D4:0.5 F#4:0.5 C#4:0.5 F#4:0.5
+LH: D3:1.0 A2:1.0 B2:1.0 F#2:1.0
+
+Measure 16:
+RH: B3:0.5 D4:0.5 A3:0.5 D4:0.5 B3:0.5 D4:0.5 C#4:0.5 E4:0.5
+LH: G2:1.0 D2:1.0 G2:1.0 A2:1.0
+
+Measure 17:
+RH: F#5:1.0 E5:1.0 D5:1.0 C#5:1.0
+LH: [D3,F#3,A3]:1.0 [A2,C#3,E3]:1.0 [B2,D3,F#3]:1.0 [F#2,A2,C#3]:1.0
+
+Measure 18:
+RH: B4:1.0 A4:1.0 B4:1.0 C#5:1.0
+LH: [G2,B2,D3]:1.0 [D2,F#2,A2]:1.0 [G2,B2,D3]:1.0 [A2,C#3,E3]:1.0
+
+Measure 19:
+RH: [F#4,D5]:1.0 [E4,C#5]:1.0 [D4,B4]:1.0 [C#4,A4]:1.0
+LH: [D3,A3,D4]:1.0 [A2,E3,A3]:1.0 [B2,F#3,B3]:1.0 [F#2,C#3,F#3]:1.0
+
+Measure 20:
+RH: [B3,G4]:1.0 [A3,F#4]:1.0 [B3,G4]:1.0 [C#4,E4,A4]:1.0
+LH: [G2,D3,G3]:1.0 [D2,A2,D3]:1.0 [G2,D3,G3]:1.0 [A2,E3,A3]:1.0
+
+Measure 21:
+RH: [D4,F#4,A4,D5]:4.0
+LH: [D2,A2,D3,F#3]:4.0
