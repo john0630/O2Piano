@@ -1,0 +1,262 @@
+# Title: 夜空中最亮的星
+# Artist: To BC
+# BPM: 76
+# TimeSignature: 4/4
+# KeyMode: 64Key
+# Difficulty: Normal
+
+Measure 1:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:1 D4:1
+LH: Bb2:4
+
+Measure 2:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:1 D4:1
+LH: Bb2:4
+
+Measure 3:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:1 D4:1
+LH: Bb2:4
+
+Measure 4:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:2
+LH: Bb2:4
+
+Measure 5:
+RH: D5:0.33 C5:0.33 D5:0.33 C5:1 D5:0.5 F5:0.5 F5:1~
+LH: Bb2:4
+
+Measure 6:
+RH: F5:3 R:0.5 F4:0.5
+LH: Bb2:4
+
+Measure 7:
+RH: Bb4:1.5 C5:0.5~ C5:0.5 Bb4:1.5~
+LH: Eb2:4
+
+Measure 8:
+RH: Bb4:2 R:1 R:0.5 Bb4:0.5
+LH: Eb2:4
+
+Measure 9:
+RH: Bb4:0.5 C5:0.5 D5:0.5 Bb4:0.5~ Bb4:1.5 F4:0.5
+LH: G2:4
+
+Measure 10:
+RH: Bb4:0.5 C5:0.5 D5:0.5 Bb4:0.5~ Bb4:0.5 F4:1 C5:0.5~
+LH: Eb2:4
+
+Measure 11:
+RH: C5:0.5 D5:1.5 R:2
+LH: Bb2:4
+
+Measure 12:
+RH: R:2 R:1 R:0.5 F4:0.5
+LH: Bb2:4
+
+Measure 13:
+RH: D5:0.33 C5:0.33 D5:0.33 C5:1 D5:0.5 F5:0.5 F5:1~
+LH: Bb2:4
+
+Measure 14:
+RH: F5:3 R:0.5 F4:0.5
+LH: Bb2:4
+
+Measure 15:
+RH: Bb4:1.5 C5:0.5~ C5:0.5 Bb4:1.5~
+LH: Eb2:4
+
+Measure 16:
+RH: Bb4:2 R:1 R:0.5 Bb4:0.5
+LH: Eb2:4
+
+Measure 17:
+RH: Bb4:0.5 C5:0.5 D5:0.5 Bb4:0.5~ Bb4:1.5 F4:0.5
+LH: G2:4
+
+Measure 18:
+RH: Bb4:0.5 C5:0.5 D5:0.5 Bb4:0.5~ Bb4:0.5 F4:1 F5:0.5~
+LH: Eb2:4
+
+Measure 19:
+RH: F5:0.5 D5:1.5 R:0.5 Eb5:1 F5:0.5~
+LH: Bb2:4
+
+Measure 20:
+RH: F5:1.5 F4:0.5 D5:0.5 C5:1 Bb4:0.5~
+LH: Bb2:2 A2:2
+
+Measure 21:
+RH: Bb4:1 Bb4:1 Bb4:0.5 Bb4:0.5 G4:0.5 F4:0.5
+LH: G2:4
+
+Measure 22:
+RH: F5:0.5 G5:1 G5:0.5~ G5:0.5 Bb4:0.5 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 23:
+RH: D5:0.5 F5:1 F5:0.5~ F5:0.5 Bb4:1 C5:0.5~
+LH: Bb2:4
+
+Measure 24:
+RH: C5:3 R:0.5 Bb4:0.5
+LH: F2:4
+
+Measure 25:
+RH: Bb4:1 Bb4:0.5 Bb4:0.5 Bb4:0.5 Bb4:0.5 G4:0.5 F4:0.5
+LH: G2:4
+
+Measure 26:
+RH: F5:0.5 G5:1 G5:0.5~ G5:0.5 Bb4:0.5 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 27:
+RH: D5:0.5 F5:1 Bb4:0.5 F5:0.5 D5:1 C5:0.5
+LH: Bb2:4
+
+Measure 28:
+RH: C5:2 D5:0.5 C5:1 Bb4:0.5~
+LH: F2:4
+
+Measure 29:
+RH: Bb4:1 Bb4:1 Bb4:0.5 Bb4:0.5 G4:0.5 F4:0.5
+LH: G2:4
+
+Measure 30:
+RH: F5:0.5 G5:1 G5:0.5~ G5:0.5 Bb4:0.5 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 31:
+RH: D5:0.5 F5:1 F5:0.5 F5:0.5 Bb4:1 C5:0.5~
+LH: Bb2:4
+
+Measure 32:
+RH: C5:2 R:0.5 C5:0.5 D5:0.5 Bb4:0.5~
+LH: F2:4
+
+Measure 33:
+RH: Bb4:1 Bb4:0.5 Bb4:0.5 Bb4:1.5 G4:0.5
+LH: G2:4
+
+Measure 34:
+RH: F5:0.5 G5:1 G5:0.5~ G5:1 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 35:
+RH: D5:0.5 F5:1 F5:0.5~ F5:0.5 D5:1 C5:0.5~
+LH: Bb2:4
+
+Measure 36:
+RH: C5:3 R:1
+LH: F2:4
+
+Measure 37:
+RH: R:1.5 F4:0.5 D5:0.5 C5:1 Bb4:0.5
+LH: F2:4
+
+Measure 38:
+RH: Bb4:1 Bb4:1 Bb4:0.5 Bb4:0.5 G4:0.5 F4:0.5
+LH: G2:4
+
+Measure 39:
+RH: F5:0.5 G5:1 G5:0.5~ G5:1 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 40:
+RH: D5:0.5 F5:1 F5:0.5~ F5:0.5 Bb4:1 C5:0.5~
+LH: Bb2:4
+
+Measure 41:
+RH: C5:3 R:1
+LH: F2:4
+
+Measure 42:
+RH: Bb4:1 Bb4:0.5 Bb4:0.5 Bb4:0.5 Bb4:0.5 G4:0.5 F4:0.5
+LH: G2:4
+
+Measure 43:
+RH: F5:0.5 G5:1 G5:0.5~ G5:0.5 Bb4:0.5 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 44:
+RH: D5:0.5 F5:1 Bb4:0.5 F5:0.5 D5:1 C5:0.5
+LH: Bb2:4
+
+Measure 45:
+RH: C5:2 D5:0.5 C5:1 Bb4:0.5~
+LH: F2:4
+
+Measure 46:
+RH: Bb4:1 Bb4:1 Bb4:0.5 Bb4:0.5 G4:0.5 F4:0.5
+LH: G2:4
+
+Measure 47:
+RH: F5:0.5 G5:1 G5:0.5~ G5:0.5 Bb4:0.5 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 48:
+RH: D5:0.5 F5:1 F5:0.5 F5:0.5 Bb4:1 C5:0.5
+LH: Bb2:4
+
+Measure 49:
+RH: C5:2 R:0.5 C5:0.5 D5:0.5 Bb4:0.5~
+LH: F2:4
+
+Measure 50:
+RH: Bb4:1 Bb4:0.5 Bb4:0.5 Bb4:1.5 G4:0.5
+LH: G2:4
+
+Measure 51:
+RH: F5:0.5 G5:1 G5:0.5~ G5:1 Bb4:0.5 C5:0.5
+LH: Eb2:4
+
+Measure 52:
+RH: D5:0.5 F5:1 F5:0.5~ F5:0.5 D5:1 C5:0.5
+LH: Bb2:4
+
+Measure 53:
+RH: C5:3 R:1
+LH: F2:4
+
+Measure 54:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:1 D4:1
+LH: Bb2:4
+
+Measure 55:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:1 D4:1
+LH: Bb2:4
+
+Measure 56:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:1 D4:1
+LH: Bb2:4
+
+Measure 57:
+RH: R:0.5 D4:0.5 D4:0.5 D4:0.5~ D4:2
+LH: Bb2:4
+
+Measure 58:
+RH: D5:0.33 C5:0.33 D5:0.33 C5:1 D5:0.5 F5:0.5 F5:1~
+LH: Bb2:4
+
+Measure 59:
+RH: F5:3 R:0.5 F4:0.5
+LH: Bb2:4
+
+Measure 60:
+RH: Bb4:1.5 C5:0.5~ C5:0.5 Bb4:1.5
+LH: Eb2:4
+
+Measure 61:
+RH: Bb4:2 R:1 R:0.5 Bb4:0.5
+LH: Eb2:4
+
+Measure 62:
+RH: Bb4:0.5 C5:0.5 D5:0.5 Bb4:0.5~ Bb4:1.5 F4:0.5
+LH: G2:4
+
+Measure 63:
+RH: Bb4:0.5 C5:0.5 D5:0.5 Bb4:0.5~ Bb4:0.5 F4:1 C5:0.5~
+LH: Eb2:4
+
+Measure 64:
+RH: C5:0.5 D5:1.5~ D5:2
+LH: Bb2:4

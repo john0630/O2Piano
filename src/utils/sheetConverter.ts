@@ -9,7 +9,10 @@
 
 import { noteNameToMidi, midiToNoteName } from '../audio/PianoSynthesizer';
 import { normalizePitch } from './songParser';
+import { hasPlayableNotation } from './sheetNotation';
 import { KeyMode } from '../types/game';
+
+export type SheetAiProvider = 'gemini' | 'codex';
 
 export interface SheetConversionResult {
   notation: string;
@@ -22,16 +25,21 @@ export interface SheetConversionResult {
   measuresCount?: number;
   noteCount?: number;
   analysis?: string;
+  provider?: SheetAiProvider;
+  modelUsed?: string;
   error?: string;
 }
 
 /**
- * Call server-side Gemini Vision Optical Music Recognition for Sheet Music images / PDFs
+ * Call server-side optical music recognition for sheet images / PDFs.
+ * The user chooses Gemini or Codex; an optional API key overrides the server env key.
  */
 export async function convertSheetImage(
   file: File | Blob,
   fileName: string = 'sheet.png',
-  targetKeyMode: KeyMode = '64Key'
+  targetKeyMode: KeyMode = '64Key',
+  provider: SheetAiProvider = 'gemini',
+  apiKey?: string
 ): Promise<SheetConversionResult> {
   const base64Data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -52,6 +60,8 @@ export async function convertSheetImage(
       mimeType: file.type || (fileName.endsWith('.pdf') ? 'application/pdf' : 'image/png'),
       fileName,
       targetKeyMode,
+      provider,
+      apiKey: apiKey?.trim() || undefined,
     }),
   });
 
@@ -63,10 +73,9 @@ export async function convertSheetImage(
 
   const data = await response.json();
 
-  if (!data.notation || data.notation.includes('(No musical data found)')) {
+  if (!data.notation || data.notation.includes('(No musical data found)') || !hasPlayableNotation(data.notation)) {
     throw new Error(
-      data.analysis ||
-      'No clear sheet music staves or notes were detected. Please ensure the image is an upright, clear photo of piano sheet music with visible treble and bass clefs.'
+      'The model described the sheet but did not return playable RH/LH notes such as "RH: Bb4:1.0 F4:0.5". Try the other engine, or upload a straighter scan.'
     );
   }
 
@@ -80,6 +89,8 @@ export async function convertSheetImage(
     timeSignature: data.timeSignature,
     keySignature: data.keySignature,
     measuresCount: data.measuresCount,
+    provider: data.provider,
+    modelUsed: data.modelUsed,
   };
 }
 
@@ -209,6 +220,20 @@ export function convertMusicXml(
             const accidental = alter === 1 ? '#' : alter === -1 ? 'b' : '';
             const noteStr = normalizePitch(`${step}${accidental}${octave}`, 7);
             const durStr = durBeats.toFixed(2).replace(/\.?0+$/, '');
+            const tieTypes = Array.from(child.querySelectorAll('tie, tied')).map((el) => el.getAttribute('type'));
+            const tieStops = tieTypes.includes('stop');
+            const tieStarts = tieTypes.includes('start');
+
+            if (tieStops && !isChord && targetList.length > 0) {
+              const lastToken = targetList[targetList.length - 1].replace(/~$/, '');
+              const tied = lastToken.match(/^([A-G][#b]?\d+):(\d+(?:\.\d+)?)$/);
+              if (tied && tied[1] === noteStr) {
+                const summed = (parseFloat(tied[2]) + parseFloat(durStr)).toFixed(2).replace(/\.?0+$/, '');
+                targetList[targetList.length - 1] = tieStarts ? `${noteStr}:${summed}~` : `${noteStr}:${summed}`;
+                if (!isChord) currentDivisions += durUnits;
+                return;
+              }
+            }
 
             if (isChord && targetList.length > 0) {
               const lastToken = targetList[targetList.length - 1];
@@ -218,7 +243,7 @@ export function convertMusicXml(
                 targetList[targetList.length - 1] = `[${cleanPrev},${noteStr}]:${prevDur}`;
               }
             } else {
-              targetList.push(`${noteStr}:${durStr}`);
+              targetList.push(tieStarts ? `${noteStr}:${durStr}~` : `${noteStr}:${durStr}`);
             }
             totalNotes++;
           }

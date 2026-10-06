@@ -1,10 +1,29 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { SongData, GameSettings, GameStats, LaneConfig, JudgmentType } from '../types/game';
+import { SongData, GameNote, GameSettings, GameStats, LaneConfig, JudgmentType } from '../types/game';
 import { audioSynthesizer, noteNameToMidi } from '../audio/PianoSynthesizer';
 import { midiManager } from '../audio/MidiManager';
 import { assignLaneForNote } from '../utils/songParser';
 import { JUDGMENT_WINDOWS, JUDGMENT_SCORES, DEFAULT_KEY_BINDINGS } from '../utils/laneConfig';
 import { ParticleSystem } from './ParticleSystem';
+
+// A tie is one held key. Fold the printed continuation into the note that starts it.
+function notesForPlay(notes: GameNote[]): GameNote[] {
+  const playable: GameNote[] = [];
+  for (const note of notes) {
+    const previous = playable[playable.length - 1];
+    if (
+      note.tiedToPrevious &&
+      previous &&
+      previous.midi === note.midi &&
+      Math.abs(previous.time + previous.duration - note.time) < 0.04
+    ) {
+      previous.duration += note.duration;
+      continue;
+    }
+    playable.push({ ...note });
+  }
+  return playable;
+}
 
 interface GameHighwayProps {
   song: SongData;
@@ -47,7 +66,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
 
   // Note runtime tracking
   const notesRef = useRef(
-    song.notes.map((n) => ({
+    notesForPlay(song.notes).map((n) => ({
       ...n,
       hit: false,
       missed: false,
@@ -71,7 +90,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
     greatCount: 0,
     goodCount: 0,
     missCount: 0,
-    totalNotes: song.notes.length,
+    totalNotes: notesForPlay(song.notes).length,
     accuracy: 100,
     health: 100,
   });
@@ -82,7 +101,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
 
   // Reset notes and stats when song changes
   useEffect(() => {
-    notesRef.current = song.notes.map((n) => ({
+    notesRef.current = notesForPlay(song.notes).map((n) => ({
       ...n,
       hit: false,
       missed: false,
@@ -98,7 +117,7 @@ export const GameHighway: React.FC<GameHighwayProps> = ({
       greatCount: 0,
       goodCount: 0,
       missCount: 0,
-      totalNotes: song.notes.length,
+      totalNotes: notesForPlay(song.notes).length,
       accuracy: 100,
       health: 100,
     };

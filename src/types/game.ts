@@ -11,6 +11,8 @@ export interface GameNote {
   time: number; // timestamp in seconds from song start
   duration: number; // note duration in seconds (>= 0.1s; >0.3s renders as sustain/hold note)
   lane: number; // 0 to keyCount - 1 (0 to 27 for 28Key)
+  tieForward?: boolean; // this note is tied into the next same-pitch note
+  tiedToPrevious?: boolean; // continuation of a tie; not a new attack
   hit?: boolean;
   missed?: boolean;
   judgment?: JudgmentType | null;
@@ -28,6 +30,7 @@ export interface SongData {
   difficulty: Difficulty;
   keyMode: KeyMode;
   notes: GameNote[];
+  rests?: { time: number; duration: number; hand: 'RH' | 'LH' }[];
   duration: number; // total song duration in seconds
   description?: string;
   rawNotation?: string;

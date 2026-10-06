@@ -9,6 +9,7 @@ import { PRELOADED_SONGS } from './songs/preloadedSongs';
 import { DEFAULT_KEY_BINDINGS, getLaneConfigs } from './utils/laneConfig';
 import { audioSynthesizer } from './audio/PianoSynthesizer';
 import { transposeNotation, parseSongNotation, adaptSongToKeyMode } from './utils/songParser';
+import { loadConvertedSheets } from './utils/convertedSheets';
 import { TopBar } from './components/TopBar';
 import { HUD } from './components/HUD';
 import { GameHighway } from './game/GameHighway';
@@ -192,6 +193,26 @@ export default function App() {
     [selectedKeyMode]
   );
 
+  const mergeSavedSheets = useCallback((songs: SongData[]) => {
+    if (!songs.length) return;
+    setSongList((prev) => {
+      const savedIds = new Set(songs.map((song) => song.id));
+      return [...songs, ...prev.filter((song) => !savedIds.has(song.id))];
+    });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadConvertedSheets()
+      .then((songs) => {
+        if (!cancelled) mergeSavedSheets(songs);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [mergeSavedSheets]);
+
   const handleLoadCustomSong = useCallback(
     (song: SongData) => {
       setSongList((prev) => [song, ...prev.filter((s) => s.id !== song.id)]);
@@ -360,6 +381,7 @@ export default function App() {
         isOpen={isSongEditorOpen}
         onClose={() => setIsSongEditorOpen(false)}
         onLoadCustomSong={handleLoadCustomSong}
+        onConvertedSheetSaved={(song) => mergeSavedSheets([song])}
         onOpenSheetUpload={() => setIsSheetUploadOpen(true)}
         initialNotation={studioInitialNotation}
         initialKeyMode={studioInitialKeyMode}
@@ -369,6 +391,7 @@ export default function App() {
         isOpen={isSheetUploadOpen}
         onClose={() => setIsSheetUploadOpen(false)}
         onLoadSong={handleLoadCustomSong}
+        onConvertedSheetSaved={(song) => mergeSavedSheets([song])}
         initialKeyMode={selectedKeyMode}
         onOpenSheetPlayerWithSong={(songToRead, origUrl) => handleOpenSheetPlayer(songToRead, origUrl)}
         onOpenSongStudioWithNotation={(notation, keyMode) => {

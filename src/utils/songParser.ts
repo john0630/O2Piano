@@ -262,7 +262,12 @@ export function parseSongNotation(
     midi: number;
     startBeat: number;
     durBeats: number;
+    tieForward?: boolean;
+    tiedToPrevious?: boolean;
   }[] = [];
+  const rawRests: { startBeat: number; durBeats: number; hand: 'RH' | 'LH' }[] = [];
+  // A trailing ~ on a token ties that note into the next same-pitch note.
+  let pendingTie: { index: number; note: string; hand: 'RH' | 'LH' | 'MONO' } | null = null;
 
   // Measure tracking state
   let currentMeasureStartBeat = 0;
@@ -421,18 +426,28 @@ export function parseSongNotation(
         continue;
       }
 
-      let notePart = token;
+      const tiedForward = token.endsWith('~');
+      const playableToken = tiedForward ? token.slice(0, -1) : token;
+
+      let notePart = playableToken;
       let durationInBeats = 1.0;
 
-      if (token.includes(':')) {
-        const colonIdx = token.lastIndexOf(':');
-        notePart = token.substring(0, colonIdx);
-        const durStr = token.substring(colonIdx + 1);
+      if (playableToken.includes(':')) {
+        const colonIdx = playableToken.lastIndexOf(':');
+        notePart = playableToken.substring(0, colonIdx);
+        const durStr = playableToken.substring(colonIdx + 1);
         durationInBeats = parseDurationValue(durStr);
       }
 
       // Rest detection (e.g. R:1.0, REST:0.5)
       if (notePart.toUpperCase() === 'R' || notePart.toUpperCase() === 'REST') {
+        if (pendingTie && pendingTie.hand === currentStaff) pendingTie = null;
+        const restHand = currentStaff === 'LH' ? 'LH' : 'RH';
+        rawRests.push({
+          startBeat: inMeasureMode ? staffBeat : globalSequentialBeat,
+          durBeats: durationInBeats,
+          hand: restHand,
+        });
         if (inMeasureMode) {
           staffBeat += durationInBeats;
           if (staffBeat > maxBeatInCurrentMeasure) maxBeatInCurrentMeasure = staffBeat;
@@ -446,16 +461,53 @@ export function parseSongNotation(
       if (noteList.length === 0) continue;
 
       const currentStartBeat = inMeasureMode ? staffBeat : globalSequentialBeat;
+      const sameHandTie = pendingTie !== null && pendingTie.hand === currentStaff;
+      const canContinueTie = sameHandTie && noteList.length === 1;
 
-      for (const n of noteList) {
-        const normNote = normalizePitch(n);
-        const midi = noteNameToMidi(normNote);
+      if (canContinueTie && normalizePitch(noteList[0]) === pendingTie!.note) {
+        // Keep the printed notehead. Playback holds through it instead of striking again.
         rawNotes.push({
-          note: normNote,
-          midi,
+          note: pendingTie!.note,
+          midi: noteNameToMidi(pendingTie!.note),
           startBeat: currentStartBeat,
           durBeats: durationInBeats,
+          tiedToPrevious: true,
+          tieForward: tiedForward || undefined,
         });
+        pendingTie = tiedForward
+          ? { index: rawNotes.length - 1, note: pendingTie!.note, hand: currentStaff }
+          : null;
+      } else if (!sameHandTie && pendingTie) {
+        for (const n of noteList) {
+          const normNote = normalizePitch(n);
+          const midi = noteNameToMidi(normNote);
+          rawNotes.push({
+            note: normNote,
+            midi,
+            startBeat: currentStartBeat,
+            durBeats: durationInBeats,
+          });
+        }
+      } else {
+        pendingTie = null;
+        for (const n of noteList) {
+          const normNote = normalizePitch(n);
+          const midi = noteNameToMidi(normNote);
+          rawNotes.push({
+            note: normNote,
+            midi,
+            startBeat: currentStartBeat,
+            durBeats: durationInBeats,
+            tieForward: tiedForward && noteList.length === 1 ? true : undefined,
+          });
+        }
+        if (tiedForward && noteList.length === 1) {
+          pendingTie = {
+            index: rawNotes.length - 1,
+            note: normalizePitch(noteList[0]),
+            hand: currentStaff,
+          };
+        }
       }
 
       if (inMeasureMode) {
@@ -480,6 +532,11 @@ export function parseSongNotation(
   const secondsPerBeat = 60 / bpm;
   let noteCounter = 0;
   const gameNotes: GameNote[] = [];
+  const rests = rawRests.map((rest) => ({
+    time: Math.max(0, rest.startBeat * secondsPerBeat),
+    duration: Math.max(0.05, rest.durBeats * secondsPerBeat),
+    hand: rest.hand,
+  }));
 
   for (const rn of rawNotes) {
     const time = Math.max(0, rn.startBeat * secondsPerBeat);
@@ -493,6 +550,8 @@ export function parseSongNotation(
       time,
       duration,
       lane,
+      tieForward: rn.tieForward,
+      tiedToPrevious: rn.tiedToPrevious,
     });
   }
 
@@ -513,6 +572,7 @@ export function parseSongNotation(
     difficulty,
     keyMode: resolvedKeyMode,
     notes: gameNotes,
+    rests,
     duration,
     rawNotation: input,
   };

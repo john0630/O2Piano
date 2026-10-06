@@ -31,6 +31,20 @@ export interface RenderedStaffNote {
   headType: 'whole' | 'half' | 'quarter';
   hasFlag: boolean;
   hasDoubleFlag: boolean;
+  dotted: boolean;
+  tieForward: boolean;
+  tiedToPrevious: boolean;
+  hand: 'RH' | 'LH';
+}
+
+export interface SheetRest {
+  id: string;
+  time: number;
+  duration: number;
+  durationInBeats: number;
+  measureIndex: number;
+  beatInMeasure: number;
+  staff: 'treble' | 'bass';
   hand: 'RH' | 'LH';
 }
 
@@ -42,6 +56,7 @@ export interface SheetMeasure {
   notes: RenderedStaffNote[];
   rhNotes: RenderedStaffNote[];
   lhNotes: RenderedStaffNote[];
+  rests: SheetRest[];
 }
 
 export interface SheetScoreData {
@@ -95,7 +110,7 @@ export const HALF_SPACING = LINE_SPACING / 2; // 5px between line and space
  * Line 2: B2 (step -8) -> Y = 30
  * Line 1 (bottom): G2 (step -10) -> Y = 40
  */
-export function calculateStaffPosition(midi: number): {
+export function calculateStaffPosition(midi: number, writtenNote?: string): {
   staff: 'treble' | 'bass';
   staffY: number;
   diatonicStep: number;
@@ -104,8 +119,17 @@ export function calculateStaffPosition(midi: number): {
   stemDirection: 'up' | 'down';
   hand: 'RH' | 'LH';
 } {
-  const { step, isSharp } = midiToDiatonicStep(midi);
-  const accidental = isSharp ? '#' : null;
+  const fromMidi = midiToDiatonicStep(midi);
+  let step = fromMidi.step;
+  let accidental: '#' | 'b' | null = fromMidi.isSharp ? '#' : null;
+  // Use the written name so Bb sits on B, not on A with a sharp.
+  const spelled = writtenNote?.match(/^([A-G])([#b]?)(-?\d+)$/);
+  if (spelled) {
+    const letterStep = 'CDEFGAB'.indexOf(spelled[1]);
+    const octave = Number(spelled[3]);
+    step = (octave - 4) * 7 + letterStep;
+    accidental = spelled[2] === '#' ? '#' : spelled[2] === 'b' ? 'b' : null;
+  }
 
   // Decide clef: Middle C (C4, step 0, MIDI 60) and above goes to Treble (Right Hand)
   // Below C4 goes to Bass (Left Hand)
@@ -194,6 +218,7 @@ export function buildScoreFromSong(song: SongData): SheetScoreData {
       notes: [],
       rhNotes: [],
       lhNotes: [],
+      rests: [],
     });
   }
 
@@ -208,23 +233,28 @@ export function buildScoreFromSong(song: SongData): SheetScoreData {
     const timeInMeasure = Math.max(0, n.time - measureStart);
     const beatInMeasure = (timeInMeasure / beatDuration);
 
-    const pos = calculateStaffPosition(n.midi);
+    const pos = calculateStaffPosition(n.midi, n.note);
 
     // Duration in beats to determine notehead and flags
     const durationInBeats = Math.max(0.2, n.duration / beatDuration);
+    const dotted =
+      Math.abs(durationInBeats - 0.75) < 0.04 ||
+      Math.abs(durationInBeats - 1.5) < 0.04 ||
+      Math.abs(durationInBeats - 3) < 0.04;
+    const baseBeats = dotted ? durationInBeats / 1.5 : durationInBeats;
     let headType: 'whole' | 'half' | 'quarter' = 'quarter';
     let hasFlag = false;
     let hasDoubleFlag = false;
 
-    if (durationInBeats >= 3.5) {
+    if (baseBeats >= 3.5) {
       headType = 'whole';
-    } else if (durationInBeats >= 1.7) {
+    } else if (baseBeats >= 1.7) {
       headType = 'half';
     } else {
       headType = 'quarter';
-      if (durationInBeats < 0.38) {
+      if (baseBeats < 0.3) {
         hasDoubleFlag = true;
-      } else if (durationInBeats < 0.75) {
+      } else if (baseBeats < 0.75) {
         hasFlag = true;
       }
     }
@@ -247,6 +277,9 @@ export function buildScoreFromSong(song: SongData): SheetScoreData {
       headType,
       hasFlag,
       hasDoubleFlag,
+      dotted,
+      tieForward: n.tieForward === true,
+      tiedToPrevious: n.tiedToPrevious === true,
       hand: pos.hand,
     };
 
@@ -262,6 +295,7 @@ export function buildScoreFromSong(song: SongData): SheetScoreData {
         notes: [],
         rhNotes: [],
         lhNotes: [],
+        rests: [],
       };
       measuresMap.set(measureIndex, mObj);
     }
@@ -273,6 +307,24 @@ export function buildScoreFromSong(song: SongData): SheetScoreData {
       mObj.lhNotes.push(staffNote);
     }
   }
+
+  (song.rests ?? []).forEach((rest, index) => {
+    const measureIndex = Math.max(1, Math.floor(rest.time / measureDuration) + 1);
+    const measureStart = (measureIndex - 1) * measureDuration;
+    const beatInMeasure = Math.max(0, (rest.time - measureStart) / beatDuration);
+    const sheetRest: SheetRest = {
+      id: `rest_${index}`,
+      time: rest.time,
+      duration: rest.duration,
+      durationInBeats: Math.max(0.2, rest.duration / beatDuration),
+      measureIndex,
+      beatInMeasure,
+      staff: rest.hand === 'LH' ? 'bass' : 'treble',
+      hand: rest.hand,
+    };
+    const mObj = measuresMap.get(measureIndex);
+    if (mObj) mObj.rests.push(sheetRest);
+  });
 
   const measures = Array.from(measuresMap.values()).sort((a, b) => a.index - b.index);
 

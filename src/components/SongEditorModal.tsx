@@ -14,12 +14,14 @@ import {
   GOLDEN_HOUR_NOTATION,
 } from '../songs/preloadedSongs';
 import { audioSynthesizer } from '../audio/PianoSynthesizer';
+import { saveConvertedSheet } from '../utils/convertedSheets';
 import {
   X,
   Play,
   Pause,
   Upload,
   Download,
+  Save,
   FileText,
   CheckCircle2,
   AlertCircle,
@@ -39,6 +41,7 @@ interface SongEditorModalProps {
   isOpen: boolean;
   onClose: () => void;
   onLoadCustomSong: (song: SongData) => void;
+  onConvertedSheetSaved?: (song: SongData) => void;
   onOpenSheetUpload: () => void;
   initialNotation?: string;
   initialKeyMode?: KeyMode;
@@ -110,6 +113,7 @@ export const SongEditorModal: React.FC<SongEditorModalProps> = ({
   isOpen,
   onClose,
   onLoadCustomSong,
+  onConvertedSheetSaved,
   onOpenSheetUpload,
   initialNotation,
   initialKeyMode = '64Key',
@@ -125,6 +129,8 @@ export const SongEditorModal: React.FC<SongEditorModalProps> = ({
 
   // Audio Audition State
   const [isPlayingAudition, setIsPlayingAudition] = useState<boolean>(false);
+  const [isSavingSheet, setIsSavingSheet] = useState<boolean>(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [currentTimbre, setCurrentTimbre] = useState<SoundTimbre>(audioSynthesizer.getTimbre());
   const auditionTimersRef = useRef<NodeJS.Timeout[]>([]);
 
@@ -182,13 +188,40 @@ export const SongEditorModal: React.FC<SongEditorModalProps> = ({
     return result.song;
   };
 
-  const handlePlayNow = () => {
-    stopAuditionAudio();
+  const handleSaveSheet = async (): Promise<SongData | null> => {
     const song = handleVerify();
-    if (song && parseErrors.length === 0) {
-      onLoadCustomSong(song);
-      onClose();
+    if (!song || song.notes.length === 0) {
+      setSaveMessage(null);
+      if (song && song.notes.length === 0) {
+        setParseErrors(['No playable notes to save. Use tokens such as C4:1.0 or RH: Bb4:1.0.']);
+      }
+      return null;
     }
+    setIsSavingSheet(true);
+    setSaveMessage(null);
+    try {
+      const saved = await saveConvertedSheet(notationText, song.title);
+      if (!saved) {
+        setParseErrors(['No playable notes to save. Use tokens such as C4:1.0 or RH: Bb4:1.0.']);
+        return null;
+      }
+      onConvertedSheetSaved?.(saved);
+      setSaveMessage(`Saved “${saved.title}” to converted-sheets.`);
+      return saved;
+    } catch (err: any) {
+      setParseErrors([err.message || 'Could not save the sheet.']);
+      return null;
+    } finally {
+      setIsSavingSheet(false);
+    }
+  };
+
+  const handlePlayNow = async () => {
+    stopAuditionAudio();
+    const saved = await handleSaveSheet();
+    if (!saved) return;
+    onLoadCustomSong(saved);
+    onClose();
   };
 
   /**
@@ -703,6 +736,12 @@ export const SongEditorModal: React.FC<SongEditorModalProps> = ({
               </div>
             ) : null}
 
+            {saveMessage && (
+              <div className="px-3 py-1.5 bg-emerald-950/40 border border-emerald-800/50 rounded-lg text-xs text-emerald-300">
+                {saveMessage}
+              </div>
+            )}
+
             {/* Action Bar */}
             <div className="flex items-center gap-3 pt-2">
               <label className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-750 border border-slate-700/80 rounded-xl transition-colors cursor-pointer whitespace-nowrap">
@@ -727,8 +766,18 @@ export const SongEditorModal: React.FC<SongEditorModalProps> = ({
 
               <button
                 type="button"
+                onClick={handleSaveSheet}
+                disabled={isSavingSheet}
+                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-750 border border-slate-700/80 rounded-xl transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ml-auto"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{isSavingSheet ? 'Saving...' : 'Save Sheet'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleVerify}
-                className="px-4 py-2 text-xs font-medium text-cyan-300 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800/80 rounded-xl transition-colors cursor-pointer ml-auto whitespace-nowrap"
+                className="px-4 py-2 text-xs font-medium text-cyan-300 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-800/80 rounded-xl transition-colors cursor-pointer whitespace-nowrap"
               >
                 Verify
               </button>

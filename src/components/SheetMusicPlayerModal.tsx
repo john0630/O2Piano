@@ -15,7 +15,22 @@
  */
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { SongData, KeyMode, SoundTimbre } from '../types/game';
+
+function heldSeconds(note: { midi: number; time: number; duration: number }, notes: GameNote[]) {
+  let duration = note.duration;
+  let end = note.time + note.duration;
+  const chain = notes
+    .filter((other) => other.tiedToPrevious && other.midi === note.midi)
+    .sort((a, b) => a.time - b.time);
+  for (const other of chain) {
+    if (Math.abs(other.time - end) < 0.04) {
+      duration += other.duration;
+      end = other.time + other.duration;
+    }
+  }
+  return duration;
+}
+import { SongData, KeyMode, SoundTimbre, GameNote } from '../types/game';
 import {
   buildScoreFromSong,
   SheetScoreData,
@@ -86,8 +101,10 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
   // Transposition tracking
   const [transposeSemitones, setTransposeSemitones] = useState<number>(0);
 
-  // Active playing notes and illuminated keys
+  // Illuminated piano keys, and the specific sheet notes currently under the playhead
   const [activeMidiNotes, setActiveMidiNotes] = useState<Set<number>>(new Set());
+  const [activeNoteIds, setActiveNoteIds] = useState<Set<string>>(new Set());
+  const [sheetKeyHint, setSheetKeyHint] = useState<string | null>(null);
 
   // WebMIDI physical keyboard status
   const [midiDeviceName, setMidiDeviceName] = useState<string | null>(null);
@@ -100,6 +117,22 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
   const lastMetronomeBeatRef = useRef<number>(-1);
   const playedNoteIdsRef = useRef<Set<string>>(new Set());
   const scoreContainerRef = useRef<HTMLDivElement | null>(null);
+  const keyboardRef = useRef<HTMLDivElement | null>(null);
+  const pressedKeyTimerRef = useRef<number | null>(null);
+  const isPlayingRef = useRef(false);
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+    if (isPlaying) setSheetKeyHint(null);
+  }, [isPlaying]);
+
+  useEffect(() => {
+    return () => {
+      if (pressedKeyTimerRef.current !== null) {
+        window.clearTimeout(pressedKeyTimerRef.current);
+      }
+    };
+  }, []);
 
   // Re-sync with initial song prop
   useEffect(() => {
@@ -141,6 +174,8 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
     startTimeRef.current = null;
     pauseOffsetRef.current = currentTime;
     setActiveMidiNotes(new Set());
+    setActiveNoteIds(new Set());
+    setSheetKeyHint(null);
   }, [currentTime]);
 
   const handleClose = () => {
@@ -172,6 +207,8 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
     pauseOffsetRef.current = 0;
     playedNoteIdsRef.current.clear();
     setActiveMidiNotes(new Set());
+    setActiveNoteIds(new Set());
+    setSheetKeyHint(null);
   };
 
   // Seek playback to specific timestamp
@@ -182,6 +219,8 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
       pauseOffsetRef.current = clamped;
       playedNoteIdsRef.current.clear();
       setActiveMidiNotes(new Set());
+      setActiveNoteIds(new Set());
+      setSheetKeyHint(null);
 
       if (isPlaying) {
         startTimeRef.current = performance.now() - (clamped / playbackSpeed) * 1000;
@@ -201,14 +240,44 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
     [scoreData.measures, seekToTime]
   );
 
+  const clearPressedKeyTimer = useCallback(() => {
+    if (pressedKeyTimerRef.current !== null) {
+      window.clearTimeout(pressedKeyTimerRef.current);
+      pressedKeyTimerRef.current = null;
+    }
+  }, []);
+
+  // Light the matching virtual piano key for the sheet note the user pressed.
+  const showKeyForSheetNote = useCallback(
+    (note: RenderedStaffNote) => {
+      setActiveMidiNotes(new Set([note.midi]));
+      setActiveNoteIds(new Set([note.id]));
+      setSheetKeyHint(note.note);
+      clearPressedKeyTimer();
+      pressedKeyTimerRef.current = window.setTimeout(() => {
+        pressedKeyTimerRef.current = null;
+        if (!isPlayingRef.current) {
+          setActiveMidiNotes(new Set());
+          setActiveNoteIds(new Set());
+          setSheetKeyHint(null);
+        }
+      }, 5000);
+      const keyEl = keyboardRef.current?.querySelector(`[data-midi="${note.midi}"]`);
+      keyEl?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    },
+    [clearPressedKeyTimer]
+  );
+
   // Seek & audition note on click
   const handleNoteClick = useCallback(
     (note: RenderedStaffNote) => {
       seekToTime(note.time);
-      audioSynthesizer.playNote(note.midi, note.duration, 0.9);
-      midiManager.sendNoteOn(note.midi, 0.9, note.duration);
+      showKeyForSheetNote(note);
+      const held = heldSeconds(note, activeSong.notes);
+      audioSynthesizer.playNote(note.midi, held, 0.9);
+      midiManager.sendNoteOn(note.midi, 0.9, held);
     },
-    [seekToTime]
+    [seekToTime, showKeyForSheetNote, activeSong.notes]
   );
 
   // Transpose song (+ / - semitones)
@@ -292,6 +361,7 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
       // Trigger notes within current time window
       const lookahead = 0.045; // 45ms lookahead for smooth scheduling
       const currentlyActiveSet = new Set<number>();
+      const currentlyActiveIds = new Set<string>();
 
       for (const n of activeSong.notes) {
         // Filter by hands
@@ -299,20 +369,24 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
         if (handsFilter === 'RH' && !isRH) continue;
         if (handsFilter === 'LH' && isRH) continue;
 
+        // Only the note the playhead is on, not every other copy of the same pitch.
         if (elapsed >= n.time && elapsed < n.time + Math.max(n.duration, 0.2)) {
           currentlyActiveSet.add(n.midi);
+          currentlyActiveIds.add(n.id);
         }
 
-        if (elapsed >= n.time - 0.01 && elapsed <= n.time + lookahead) {
+        if (!n.tiedToPrevious && elapsed >= n.time - 0.01 && elapsed <= n.time + lookahead) {
           if (!playedNoteIdsRef.current.has(n.id)) {
             playedNoteIdsRef.current.add(n.id);
-            audioSynthesizer.playNote(n.midi, n.duration, 0.88);
-            midiManager.sendNoteOn(n.midi, 0.88, n.duration);
+            const held = heldSeconds(n, activeSong.notes);
+            audioSynthesizer.playNote(n.midi, held, 0.88);
+            midiManager.sendNoteOn(n.midi, 0.88, held);
           }
         }
       }
 
       setActiveMidiNotes(currentlyActiveSet);
+      setActiveNoteIds(currentlyActiveIds);
 
       animationFrameRef.current = requestAnimationFrame(loop);
     };
@@ -691,9 +765,45 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                             />
                           ))}
 
+                          {/* Rests keep the beat gap that a tie or empty beat leaves in the bar */}
+                          {m.rests.map((rest) => {
+                            const hidden =
+                              (handsFilter === 'RH' && rest.hand !== 'RH') ||
+                              (handsFilter === 'LH' && rest.hand !== 'LH');
+                            if (hidden) return null;
+                            const x = 16 + (rest.beatInMeasure / 4) * (measureWidth - 32);
+                            const y = rest.staff === 'treble' ? 35 : 105;
+                            const beats = rest.durationInBeats;
+                            return (
+                              <g key={rest.id} className="pointer-events-none">
+                                {beats >= 3.5 ? (
+                                  <rect x={x - 6} y={y - 8} width={12} height={4} fill="#cbd5e1" />
+                                ) : beats >= 1.7 ? (
+                                  <rect x={x - 6} y={y - 2} width={12} height={4} fill="#cbd5e1" />
+                                ) : beats >= 0.75 ? (
+                                  <path
+                                    d={`M ${x + 4} ${y - 12} l -7 5 l 7 4 l -7 5 l 6 6`}
+                                    fill="none"
+                                    stroke="#cbd5e1"
+                                    strokeWidth="1.4"
+                                    strokeLinejoin="round"
+                                  />
+                                ) : (
+                                  <path
+                                    d={`M ${x - 1} ${y - 10} c 6 1 7 6 2 8 c -5 1 -1 6 3 7`}
+                                    fill="none"
+                                    stroke="#cbd5e1"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                  />
+                                )}
+                              </g>
+                            );
+                          })}
+
                           {/* Render Notes in Measure */}
                           {m.notes.map((n) => {
-                            const isPlayingNote = activeMidiNotes.has(n.midi);
+                            const isPlayingNote = activeNoteIds.has(n.id);
                             const isFilteredOut =
                               (handsFilter === 'RH' && n.hand !== 'RH') ||
                               (handsFilter === 'LH' && n.hand !== 'LH');
@@ -705,6 +815,32 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                             // Base Y offset: Treble starts at Y=15, Bass starts at Y=85
                             const baseY = n.staff === 'treble' ? 15 : 85;
                             const y = baseY + n.staffY;
+                            const beatLen = 60 / (activeSong.bpm || 100);
+                            const noteBeats = n.duration / beatLen;
+                            const isTripletEighth =
+                              Math.abs(noteBeats - 0.33) < 0.04 || Math.abs(noteBeats - 1 / 3) < 0.04;
+                            const startsTriplet =
+                              isTripletEighth &&
+                              !m.notes.some(
+                                (o) =>
+                                  o.hand === n.hand &&
+                                  o.beatInMeasure < n.beatInMeasure - 0.05 &&
+                                  n.beatInMeasure - o.beatInMeasure < 0.5 &&
+                                  (Math.abs(o.duration / beatLen - 0.33) < 0.04 ||
+                                    Math.abs(o.duration / beatLen - 1 / 3) < 0.04)
+                              );
+                            const tieTarget = n.tieForward
+                              ? m.notes.find(
+                                  (o) =>
+                                    o.tiedToPrevious &&
+                                    o.midi === n.midi &&
+                                    o.beatInMeasure > n.beatInMeasure + 0.05
+                                )
+                              : undefined;
+                            const tieX2 = tieTarget
+                              ? 16 + (tieTarget.beatInMeasure / 4) * (measureWidth - 32)
+                              : x + 22;
+                            const tieY2 = tieTarget ? baseY + tieTarget.staffY : y;
 
                             return (
                               <g
@@ -713,7 +849,7 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                                   e.stopPropagation();
                                   handleNoteClick(n);
                                 }}
-                                className="cursor-pointer transition-transform hover:scale-110"
+                                className="cursor-pointer [&:hover_ellipse]:stroke-cyan-300"
                               >
                                 {/* Ledger lines */}
                                 {n.ledgerLineYs.map((ly, lidx) => (
@@ -776,6 +912,55 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                                   />
                                 )}
 
+                                {n.dotted && (
+                                  <circle
+                                    cx={x + 9}
+                                    cy={y - 4}
+                                    r={1.7}
+                                    fill={isPlayingNote ? '#22d3ee' : '#e2e8f0'}
+                                  />
+                                )}
+
+                                {n.tieForward && (
+                                  <path
+                                    d={`M ${x + 6} ${y + 6} Q ${(x + 6 + tieX2 - 6) / 2} ${Math.max(y, tieY2) + 10} ${tieX2 - 6} ${tieY2 + 6}`}
+                                    fill="none"
+                                    stroke={isPlayingNote ? '#22d3ee' : '#94a3b8'}
+                                    strokeWidth="1.2"
+                                  />
+                                )}
+
+                                {startsTriplet && (
+                                  <text
+                                    x={x + 14}
+                                    y={y - 28}
+                                    fill="#94a3b8"
+                                    fontSize="11"
+                                    fontFamily="serif"
+                                    textAnchor="middle"
+                                  >
+                                    3
+                                  </text>
+                                )}
+
+                                {(n.hasFlag || n.hasDoubleFlag) && n.headType !== 'whole' && (
+                                  <path
+                                    d={
+                                      n.stemDirection === 'up'
+                                        ? `M ${x + 4.5} ${y - 26} c 8 4 8 10 1 14${
+                                            n.hasDoubleFlag ? ` M ${x + 4.5} ${y - 20} c 8 4 8 10 1 14` : ''
+                                          }`
+                                        : `M ${x - 4.5} ${y + 26} c 8 -4 8 -10 1 -14${
+                                            n.hasDoubleFlag ? ` M ${x - 4.5} ${y + 20} c 8 -4 8 -10 1 -14` : ''
+                                          }`
+                                    }
+                                    fill="none"
+                                    stroke={isPlayingNote ? '#22d3ee' : '#cbd5e1'}
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                  />
+                                )}
+
                                 {/* Pitch Label (e.g. C4, G4) */}
                                 {showNoteLabels && (
                                   <text
@@ -833,7 +1018,7 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
 
                 {/* Notes as horizontal blocks */}
                 {scoreData.allNotes.map((n) => {
-                  const isPlayingNote = activeMidiNotes.has(n.midi);
+                  const isPlayingNote = activeNoteIds.has(n.id);
                   const isFiltered =
                     (handsFilter === 'RH' && n.hand !== 'RH') ||
                     (handsFilter === 'LH' && n.hand !== 'LH');
@@ -936,6 +1121,9 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                 <span>64-Key Virtual Piano Keyboard (C2 – D#7)</span>
               </span>
               <div className="flex items-center gap-3">
+                {sheetKeyHint && (
+                  <span className="text-cyan-200 font-bold">Pressed {sheetKeyHint}</span>
+                )}
                 <span className="flex items-center gap-1 text-cyan-400">
                   <span className="w-2 h-2 rounded-full bg-cyan-400" /> Right Hand (Treble)
                 </span>
@@ -946,7 +1134,10 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
             </div>
 
             {/* 64 Chromatic Keys (MIDI 36 to 99) */}
-            <div className="w-full max-w-5xl h-20 relative flex overflow-x-auto select-none bg-slate-900/90 rounded-lg p-1 border border-slate-800 shadow-inner">
+            <div
+              ref={keyboardRef}
+              className="w-full max-w-5xl h-20 relative flex overflow-x-auto select-none bg-slate-900/90 rounded-lg p-1 border border-slate-800 shadow-inner"
+            >
               {Array.from({ length: 64 }).map((_, idx) => {
                 const midi = 36 + idx;
                 const isBlack = [1, 3, 6, 8, 10].includes(midi % 12);
@@ -958,6 +1149,8 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                     <button
                       key={midi}
                       type="button"
+                      data-midi={midi}
+                      aria-pressed={isActive}
                       onClick={() => {
                         audioSynthesizer.playNote(midi, 0.5, 0.85);
                         midiManager.sendNoteOn(midi, 0.85, 0.5);
@@ -980,6 +1173,8 @@ export const SheetMusicPlayerModal: React.FC<SheetMusicPlayerModalProps> = ({
                   <button
                     key={midi}
                     type="button"
+                    data-midi={midi}
+                    aria-pressed={isActive}
                     onClick={() => {
                       audioSynthesizer.playNote(midi, 0.5, 0.85);
                       midiManager.sendNoteOn(midi, 0.85, 0.5);

@@ -20,7 +20,9 @@ import {
   convertAbcNotation,
   convertMidiFile,
   SheetConversionResult,
+  SheetAiProvider,
 } from '../utils/sheetConverter';
+import { saveConvertedSheet } from '../utils/convertedSheets';
 import {
   X,
   Upload,
@@ -34,6 +36,7 @@ import {
   Play,
   Pause,
   Download,
+  Save,
   FileCode,
   Volume2,
   ArrowUpDown,
@@ -42,6 +45,8 @@ import {
   Layers,
   Keyboard,
   Info,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 interface PianoSheetUploadModalProps {
@@ -50,7 +55,24 @@ interface PianoSheetUploadModalProps {
   onLoadSong: (song: SongData) => void;
   onOpenSongStudioWithNotation: (notation: string, keyMode?: KeyMode) => void;
   onOpenSheetPlayerWithSong?: (song: SongData, originalUrl?: string | null) => void;
+  onConvertedSheetSaved?: (song: SongData) => void;
   initialKeyMode?: KeyMode;
+}
+
+const PROVIDER_STORAGE_KEY = 'o2piano-sheet-ai-provider';
+const GEMINI_KEY_STORAGE = 'o2piano-gemini-api-key';
+const CODEX_KEY_STORAGE = 'o2piano-codex-api-key';
+
+function readStored(key: string): string {
+  try {
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function readStoredProvider(): SheetAiProvider {
+  return readStored(PROVIDER_STORAGE_KEY) === 'codex' ? 'codex' : 'gemini';
 }
 
 const SAMPLE_SHEET_PRESETS = [
@@ -94,9 +116,14 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
   onLoadSong,
   onOpenSongStudioWithNotation,
   onOpenSheetPlayerWithSong,
+  onConvertedSheetSaved,
   initialKeyMode = '64Key',
 }) => {
   const [targetKeyMode, setTargetKeyMode] = useState<KeyMode>(initialKeyMode);
+  const [sheetProvider, setSheetProvider] = useState<SheetAiProvider>(readStoredProvider);
+  const [geminiApiKey, setGeminiApiKey] = useState(() => readStored(GEMINI_KEY_STORAGE));
+  const [codexApiKey, setCodexApiKey] = useState(() => readStored(CODEX_KEY_STORAGE));
+  const [showApiKey, setShowApiKey] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -105,6 +132,7 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
   const [convertedResult, setConvertedResult] = useState<SheetConversionResult | null>(null);
   const [editableNotation, setEditableNotation] = useState<string>('');
   const [isPlayingPreview, setIsPlayingPreview] = useState<boolean>(false);
+  const [sheetSaveMessage, setSheetSaveMessage] = useState<string | null>(null);
   const previewTimerRef = useRef<NodeJS.Timeout[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -114,6 +142,16 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
       setTargetKeyMode(initialKeyMode);
     }
   }, [initialKeyMode, isOpen]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROVIDER_STORAGE_KEY, sheetProvider);
+      localStorage.setItem(GEMINI_KEY_STORAGE, geminiApiKey);
+      localStorage.setItem(CODEX_KEY_STORAGE, codexApiKey);
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  }, [sheetProvider, geminiApiKey, codexApiKey]);
 
   if (!isOpen) return null;
 
@@ -164,6 +202,26 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
     }
   };
 
+  const storeConvertedSheet = async (notation: string, title?: string) => {
+    const parsed = parseSongNotation(notation, targetKeyMode);
+    if (!parsed.song || parsed.song.notes.length === 0) {
+      setSheetSaveMessage(null);
+      setErrorMessage('Add playable notes such as C4:1.0 or RH: Bb4:1.0 before saving.');
+      return;
+    }
+    try {
+      const saved = await saveConvertedSheet(notation, title || parsed.song.title);
+      if (saved) {
+        onConvertedSheetSaved?.(saved);
+        setSheetSaveMessage(`Saved “${saved.title}” to converted-sheets.`);
+        setErrorMessage(null);
+      }
+    } catch (err: any) {
+      setSheetSaveMessage(null);
+      setErrorMessage(err.message || 'The sheet could not be saved.');
+    }
+  };
+
   const handleConvert = async () => {
     if (!selectedFile) return;
 
@@ -173,6 +231,8 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
     setConvertedResult(null);
 
     const fileName = selectedFile.name.toLowerCase();
+    let notationToStore = '';
+    let titleToStore: string | undefined;
 
     try {
       if (fileName.endsWith('.musicxml') || fileName.endsWith('.xml')) {
@@ -186,6 +246,8 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
         if (result.error) throw new Error(result.error);
         setConvertedResult(result);
         setEditableNotation(result.notation);
+        notationToStore = result.notation;
+        titleToStore = result.title;
       } else if (fileName.endsWith('.abc')) {
         setProcessStep(`Parsing ABC notation tunes and measures for ${targetKeyMode}...`);
         const text = await selectedFile.text();
@@ -193,6 +255,8 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
         if (result.error) throw new Error(result.error);
         setConvertedResult(result);
         setEditableNotation(result.notation);
+        notationToStore = result.notation;
+        titleToStore = result.title;
       } else if (fileName.endsWith('.mid') || fileName.endsWith('.midi')) {
         setProcessStep(
           targetKeyMode === '64Key'
@@ -204,6 +268,8 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
         if (result.error) throw new Error(result.error);
         setConvertedResult(result);
         setEditableNotation(result.notation);
+        notationToStore = result.notation;
+        titleToStore = result.title;
       } else if (fileName.endsWith('.json')) {
         setProcessStep('Parsing JSON song structure...');
         const text = await selectedFile.text();
@@ -221,6 +287,8 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
           };
           setConvertedResult(res);
           setEditableNotation(res.notation);
+          notationToStore = res.notation;
+          titleToStore = res.title;
         }
       } else if (fileName.endsWith('.txt')) {
         setProcessStep(`Parsing song notation for ${targetKeyMode}...`);
@@ -238,13 +306,23 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
         };
         setConvertedResult(res);
         setEditableNotation(text);
+        notationToStore = text;
+        titleToStore = res.title;
       } else {
         // Image or PDF sheet music
         setProcessStep('Step 1/3: Reading Grand Staves (Treble & Bass clefs)...');
         await new Promise((r) => setTimeout(r, 250));
 
-        setProcessStep('Step 2/3: Analyzing Key Signature sharps/flats & noteheads...');
-        const result = await convertSheetImage(selectedFile, selectedFile.name, targetKeyMode);
+        const engineName = sheetProvider === 'codex' ? 'Codex' : 'Gemini';
+        setProcessStep(`Step 2/3: ${engineName} is reading the key signature, clefs, and noteheads...`);
+        const activeApiKey = sheetProvider === 'codex' ? codexApiKey : geminiApiKey;
+        const result = await convertSheetImage(
+          selectedFile,
+          selectedFile.name,
+          targetKeyMode,
+          sheetProvider,
+          activeApiKey
+        );
 
         setProcessStep(
           targetKeyMode === '64Key'
@@ -253,6 +331,13 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
         );
         setConvertedResult(result);
         setEditableNotation(result.notation);
+        notationToStore = result.notation;
+        titleToStore = result.title;
+      }
+
+      if (notationToStore) {
+        setProcessStep('Saving converted sheet...');
+        await storeConvertedSheet(notationToStore, titleToStore);
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to convert piano sheet music.');
@@ -326,10 +411,11 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
     setEditableNotation(shifted);
   };
 
-  const handlePlayNow = () => {
+  const handlePlayNow = async () => {
     stopPreviewAudio();
     const parsed = parseSongNotation(editableNotation, targetKeyMode);
     if (parsed.song) {
+      await storeConvertedSheet(editableNotation, parsed.song.title);
       onLoadSong(parsed.song);
       handleClose();
     } else {
@@ -487,6 +573,84 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
                 </span>
               )}
             </div>
+          </div>
+
+          {/* Recognition engine for image / PDF sheets */}
+          <div className="p-3.5 bg-slate-950/90 border border-slate-800 rounded-2xl space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-cyan-400" />
+                <span>Photo &amp; PDF recognition:</span>
+              </span>
+              <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Sheet recognition engine">
+                {([
+                  { id: 'gemini' as SheetAiProvider, label: 'Gemini' },
+                  { id: 'codex' as SheetAiProvider, label: 'Codex' },
+                ]).map((option) => {
+                  const active = sheetProvider === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => {
+                        setSheetProvider(option.id);
+                        setShowApiKey(false);
+                      }}
+                      className={`
+                        px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer
+                        ${
+                          active
+                            ? 'bg-gradient-to-r from-cyan-400 to-sky-300 text-slate-950 font-bold shadow-md ring-2 ring-cyan-400/40'
+                            : 'bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
+                        }
+                      `}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-semibold text-slate-400">
+                {sheetProvider === 'codex' ? 'Codex API key' : 'Gemini API key'}
+              </span>
+              <div className="flex items-center gap-2">
+                <input
+                  type={showApiKey ? 'text' : 'password'}
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={sheetProvider === 'codex' ? codexApiKey : geminiApiKey}
+                  onChange={(e) => {
+                    if (sheetProvider === 'codex') setCodexApiKey(e.target.value);
+                    else setGeminiApiKey(e.target.value);
+                  }}
+                  placeholder={
+                    sheetProvider === 'codex'
+                      ? 'sk-... or leave blank to use the server key'
+                      : 'Leave blank to use the server GEMINI_API_KEY'
+                  }
+                  className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 font-mono focus:outline-none focus:border-cyan-500/70"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey((visible) => !visible)}
+                  className="shrink-0 p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 cursor-pointer"
+                  aria-label={showApiKey ? 'Hide API key' : 'Show API key'}
+                >
+                  {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </label>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              {sheetProvider === 'codex'
+                ? 'Codex reads the sheet with gpt-5.3-codex. A key typed here is saved in this browser and sent only to this app. Leave it blank to use CODEX_API_KEY, or OPENAI_API_KEY, from the server.'
+                : 'Gemini reads the sheet with the existing flash models. A key typed here is saved in this browser and sent only to this app. Leave it blank to use GEMINI_API_KEY from the server.'}
+              {' '}MusicXML, MIDI, ABC, and text files stay on this device and do not use a key.
+            </p>
           </div>
 
           {/* Preset Sample Sheets */}
@@ -662,6 +826,11 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
                   <span className="font-mono text-[11px] text-emerald-400 uppercase bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800/60">
                     Source: {convertedResult.sourceType}
                   </span>
+                  {convertedResult.modelUsed && (
+                    <span className="font-mono text-[11px] text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-full border border-sky-800/60">
+                      {convertedResult.provider === 'codex' ? 'Codex' : 'Gemini'} · {convertedResult.modelUsed}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -758,6 +927,18 @@ export const PianoSheetUploadModal: React.FC<PianoSheetUploadModalProps> = ({
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-3 justify-end pt-1">
+                {sheetSaveMessage && (
+                  <span className="mr-auto text-xs text-emerald-300">{sheetSaveMessage}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => storeConvertedSheet(editableNotation, convertedResult?.title)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded-xl transition-colors cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Save Sheet</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={handleDownloadFile}
