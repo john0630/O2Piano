@@ -1,0 +1,6 @@
+{
+  "name": "O2Piano - Arcade Piano Rhythm Game",
+  "description": "Browser-based piano rhythm game inspired by O2Jam with falling notes, Web Audio synthesizer, keyboard & auto-play modes, song editor, and Canon in D demo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
